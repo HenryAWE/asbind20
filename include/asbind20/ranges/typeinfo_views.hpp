@@ -3,8 +3,6 @@
 
 #pragma once
 
-#include <cassert>
-#include <compare>
 #include "common.hpp"
 #include "../util/strutil.hpp"
 #include "../detail/include_as.hpp"

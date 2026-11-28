@@ -11,7 +11,6 @@
 
 #include <cstdint>
 #include <cstddef>
-#include <cstring>
 #include <string>
 #include <span>
 #include <utility>
@@ -21,7 +20,6 @@
 #include <type_traits>
 #include <concepts>
 #include "fwd.hpp"
-#include "detail/err_handler.hpp"
 #include "util/strutil.hpp"
 #include "util/ctxutil.hpp"
 #include "util/unreachable.hpp"
@@ -1040,8 +1038,8 @@ private:
 [[nodiscard]]
 inline function_pointer get_default_factory(const_typeinfo_reference ti)
 {
-    const AS_NAMESPACE_QUALIFIER asUINT count = ti.GetFactoryCount();
-    for(AS_NAMESPACE_QUALIFIER asUINT i = 0; i < count; ++i)
+    auto count = ti.GetFactoryCount();
+    for(decltype(count) i = 0; i < count; ++i)
     {
         function_pointer func = ti.GetFactoryByIndex(i);
         if(func->GetParamCount() == 0)
@@ -1062,8 +1060,8 @@ inline function_pointer get_default_factory(const_typeinfo_pointer ti)
 [[nodiscard]]
 inline function_pointer get_default_constructor(const_typeinfo_reference ti)
 {
-    const AS_NAMESPACE_QUALIFIER asUINT count = ti.GetBehaviourCount();
-    for(AS_NAMESPACE_QUALIFIER asUINT i = 0; i < count; ++i)
+    auto count = ti.GetBehaviourCount();
+    for(decltype(count) i = 0; i < count; ++i)
     {
         AS_NAMESPACE_QUALIFIER asEBehaviours beh;
         function_pointer func = ti.GetBehaviourByIndex(i, &beh);
@@ -1088,8 +1086,8 @@ inline function_pointer get_default_constructor(const_typeinfo_pointer ti)
 [[nodiscard]]
 inline function_pointer get_weakref_flag(const_typeinfo_reference ti)
 {
-    const AS_NAMESPACE_QUALIFIER asUINT count = ti.GetBehaviourCount();
-    for(AS_NAMESPACE_QUALIFIER asUINT i = 0; i < count; ++i)
+    auto count = ti.GetBehaviourCount();
+    for(decltype(count) i = 0; i < count; ++i)
     {
         AS_NAMESPACE_QUALIFIER asEBehaviours beh;
         function_pointer func = ti.GetBehaviourByIndex(i, &beh);
