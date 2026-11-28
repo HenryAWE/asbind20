@@ -1038,17 +1038,40 @@ private:
 };
 
 [[nodiscard]]
+inline function_pointer get_default_factory(const_typeinfo_reference ti)
+{
+    const AS_NAMESPACE_QUALIFIER asUINT count = ti.GetFactoryCount();
+    for(AS_NAMESPACE_QUALIFIER asUINT i = 0; i < count; ++i)
+    {
+        function_pointer func = ti.GetFactoryByIndex(i);
+        if(func->GetParamCount() == 0)
+            return func;
+    }
+
+    return nullptr;
+}
+
+[[nodiscard]]
 inline function_pointer get_default_factory(const_typeinfo_pointer ti)
 {
     if(!ti) [[unlikely]]
         return nullptr;
+    return get_default_factory(*ti);
+}
 
-    const AS_NAMESPACE_QUALIFIER asUINT count = ti->GetFactoryCount();
+[[nodiscard]]
+inline function_pointer get_default_constructor(const_typeinfo_reference ti)
+{
+    const AS_NAMESPACE_QUALIFIER asUINT count = ti.GetBehaviourCount();
     for(AS_NAMESPACE_QUALIFIER asUINT i = 0; i < count; ++i)
     {
-        function_pointer func = ti->GetFactoryByIndex(i);
-        if(func->GetParamCount() == 0)
-            return func;
+        AS_NAMESPACE_QUALIFIER asEBehaviours beh;
+        function_pointer func = ti.GetBehaviourByIndex(i, &beh);
+        if(beh == AS_NAMESPACE_QUALIFIER asBEHAVE_CONSTRUCT)
+        {
+            if(func->GetParamCount() == 0)
+                return func;
+        }
     }
 
     return nullptr;
@@ -1059,20 +1082,7 @@ inline function_pointer get_default_constructor(const_typeinfo_pointer ti)
 {
     if(!ti) [[unlikely]]
         return nullptr;
-
-    const AS_NAMESPACE_QUALIFIER asUINT count = ti->GetBehaviourCount();
-    for(AS_NAMESPACE_QUALIFIER asUINT i = 0; i < count; ++i)
-    {
-        AS_NAMESPACE_QUALIFIER asEBehaviours beh;
-        function_pointer func = ti->GetBehaviourByIndex(i, &beh);
-        if(beh == AS_NAMESPACE_QUALIFIER asBEHAVE_CONSTRUCT)
-        {
-            if(func->GetParamCount() == 0)
-                return func;
-        }
-    }
-
-    return nullptr;
+    return get_default_constructor(*ti);
 }
 
 [[nodiscard]]
