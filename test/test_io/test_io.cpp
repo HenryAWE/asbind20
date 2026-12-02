@@ -2,7 +2,64 @@
 #include <asbind20/asbind.hpp>
 #include <asbind_test/framework.hpp>
 #include <asbind20/io/stream.hpp>
+#include <asbind20/io/script_enum_io.hpp>
 #include <sstream>
+
+TEST(TestIO, EnumMap)
+{
+    using namespace asbind20;
+    auto engine = make_script_engine();
+
+    auto* m = create_module(engine, "test");
+    ASSERT_THAT(m, ::testing::NotNull());
+    m->AddScriptSection("test", "enum E {a=0,b=0,c=1}; E val = E(-1);");
+    ASSERT_GE(m->Build(), 0);
+    auto* ti = m->GetTypeInfoByName("E");
+    ASSERT_THAT(ti, ::testing::NotNull());
+
+    {
+        io::enum_names_map empty_map(nullptr);
+        EXPECT_EQ(empty_map.size(), 0);
+        EXPECT_THAT(empty_map, ::testing::IsEmpty());
+    }
+
+    io::enum_names_map em(*ti);
+    EXPECT_EQ(em.size(), 3);
+    EXPECT_EQ(em.count(-1), 0);
+    EXPECT_EQ(em.count(0), 2);
+    EXPECT_EQ(em.count(1), 1);
+    EXPECT_THAT(em, ::testing::Not(::testing::IsEmpty()));
+
+    using ::testing::_;
+    using ::testing::Pair;
+    EXPECT_THAT(em, ::testing::Contains(Pair(_, "a")));
+    EXPECT_THAT(em, ::testing::Contains(Pair(_, "b")));
+    EXPECT_THAT(em, ::testing::Contains(Pair(_, "c")));
+
+    EXPECT_FALSE(em.contains(-1));
+    EXPECT_TRUE(em.contains(0));
+    EXPECT_TRUE(em.contains(1));
+    EXPECT_FALSE(em.is_ambiguous(-1));
+    EXPECT_TRUE(em.is_ambiguous(0));
+    EXPECT_FALSE(em.is_ambiguous(1));
+
+    EXPECT_EQ(em.description(-1), "E(-1)");
+    EXPECT_EQ(em.description(0), "a");
+    EXPECT_EQ(em.description(1), "c");
+
+    auto out_it_helper = [&em](compat::script_enum_value_type key)
+    {
+        std::vector<char> buf;
+        buf.resize(64);
+        auto it = em.copy_description_to(buf.begin(), key);
+
+        return std::string(buf.begin(), it);
+    };
+
+    EXPECT_EQ(out_it_helper(-1), "E(-1)");
+    EXPECT_EQ(out_it_helper(0), "a");
+    EXPECT_EQ(out_it_helper(1), "c");
+}
 
 TEST(TestIO, IOStreamWrapper)
 {
