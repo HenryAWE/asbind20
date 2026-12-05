@@ -23,7 +23,7 @@ concept typeinfo_policy = requires(
 ) {
     typename T::typeinfo_policy_tag;
     { T::get_type_info(ti) } -> std::same_as<typeinfo_pointer>;
-    { T::get_type_id(cti) } -> std::same_as<int>;
+    { T::get_type_id(cti) } -> std::same_as<script_type_id_type>;
 };
 
 /**
@@ -45,11 +45,17 @@ struct typeinfo_identity
     }
 
     [[nodiscard]]
-    static int get_type_id(const_typeinfo_pointer ti)
+    static script_type_id_type get_type_id(const_typeinfo_reference ti)
+    {
+        return ti.GetTypeId();
+    }
+
+    [[nodiscard]]
+    static script_type_id_type get_type_id(const_typeinfo_pointer ti)
     {
         if(!ti) [[unlikely]]
             return AS_NAMESPACE_QUALIFIER asINVALID_ARG;
-        return ti->GetTypeId();
+        return get_type_id(*ti);
     }
 };
 
@@ -73,11 +79,17 @@ struct typeinfo_subtype :
     }
 
     [[nodiscard]]
-    static int get_type_id(const_typeinfo_pointer ti)
+    static script_type_id_type get_type_id(const_typeinfo_reference ti)
+    {
+        return ti.GetSubTypeId(Idx);
+    }
+
+    [[nodiscard]]
+    static script_type_id_type get_type_id(const_typeinfo_pointer ti)
     {
         if(!ti) [[unlikely]]
             return AS_NAMESPACE_QUALIFIER asINVALID_ARG;
-        return ti->GetSubTypeId(Idx);
+        return get_type_id(*ti);
     }
 };
 

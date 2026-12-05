@@ -294,7 +294,7 @@ using primitive_type_of_t = typename primitive_type_of<TypeId>::type;
  * @brief Check if a type id refers to void
  */
 [[nodiscard]]
-constexpr bool is_void_type(int type_id) noexcept
+constexpr bool is_void_type(script_type_id_type type_id) noexcept
 {
     return type_id == (AS_NAMESPACE_QUALIFIER asTYPEID_VOID);
 }
@@ -303,7 +303,7 @@ constexpr bool is_void_type(int type_id) noexcept
  * @brief Check if a type id refers to a primitive type
  */
 [[nodiscard]]
-constexpr bool is_primitive_type(int type_id) noexcept
+constexpr bool is_primitive_type(script_type_id_type type_id) noexcept
 {
     return !(type_id & ~(AS_NAMESPACE_QUALIFIER asTYPEID_MASK_SEQNBR));
 }
@@ -312,21 +312,21 @@ constexpr bool is_primitive_type(int type_id) noexcept
  * @brief Check if a type id refers to an enum type
  */
 [[nodiscard]]
-constexpr bool is_enum_type(int type_id) noexcept
+constexpr bool is_enum_type(script_type_id_type type_id) noexcept
 {
     return is_primitive_type(type_id) &&
            type_id > AS_NAMESPACE_QUALIFIER asTYPEID_DOUBLE;
 }
 
 [[nodiscard]]
-constexpr bool is_floating_point(int type_id) noexcept
+constexpr bool is_floating_point(script_type_id_type type_id) noexcept
 {
     return type_id == AS_NAMESPACE_QUALIFIER asTYPEID_FLOAT ||
            type_id == AS_NAMESPACE_QUALIFIER asTYPEID_DOUBLE;
 }
 
 [[nodiscard]]
-constexpr bool is_integral(int type_id) noexcept
+constexpr bool is_integral(script_type_id_type type_id) noexcept
 {
     return (type_id >= AS_NAMESPACE_QUALIFIER asTYPEID_BOOL &&
             type_id <= AS_NAMESPACE_QUALIFIER asTYPEID_UINT64) ||
@@ -334,13 +334,13 @@ constexpr bool is_integral(int type_id) noexcept
 }
 
 [[nodiscard]]
-constexpr bool is_bool_type(int type_id) noexcept
+constexpr bool is_bool_type(script_type_id_type type_id) noexcept
 {
     return type_id == AS_NAMESPACE_QUALIFIER asTYPEID_BOOL;
 }
 
 [[nodiscard]]
-constexpr bool is_unsigned(int type_id) noexcept
+constexpr bool is_unsigned(script_type_id_type type_id) noexcept
 {
     return type_id == AS_NAMESPACE_QUALIFIER asTYPEID_BOOL ||
            type_id == AS_NAMESPACE_QUALIFIER asTYPEID_UINT8 ||
@@ -350,7 +350,7 @@ constexpr bool is_unsigned(int type_id) noexcept
 }
 
 [[nodiscard]]
-constexpr bool is_signed(int type_id) noexcept
+constexpr bool is_signed(script_type_id_type type_id) noexcept
 {
     return type_id == AS_NAMESPACE_QUALIFIER asTYPEID_INT8 ||
            type_id == AS_NAMESPACE_QUALIFIER asTYPEID_INT16 ||
@@ -362,7 +362,7 @@ constexpr bool is_signed(int type_id) noexcept
  * @brief Check if a type id refers to an object handle
  */
 [[nodiscard]]
-constexpr bool is_objhandle(int type_id) noexcept
+constexpr bool is_objhandle(script_type_id_type type_id) noexcept
 {
     return type_id & (AS_NAMESPACE_QUALIFIER asTYPEID_OBJHANDLE);
 }

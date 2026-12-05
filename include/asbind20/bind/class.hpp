@@ -1201,7 +1201,7 @@ private:
     int m_this_type_id = 0;
 
 public:
-    using flag_type = AS_NAMESPACE_QUALIFIER asQWORD;
+    using flag_type = script_type_flags_type;
 
     class_binding_generator_base() = delete;
     class_binding_generator_base(const class_binding_generator_base&) = default;
@@ -2975,7 +2975,7 @@ class basic_value_class final :
     using listener_traits_type = listener_traits<Listener>;
 
 public:
-    using flag_type = typename my_base::flag_type;
+    using flag_type = script_type_flags_type;
     using class_type = Class;
     using class_binding_generator_tag = void;
 
@@ -4422,7 +4422,7 @@ class basic_ref_class :
     using listener_traits_type = listener_traits<Listener>;
 
 public:
-    using flag_type = typename my_base::flag_type;
+    using flag_type = script_type_flags_type;
     using class_type = Class;
     using class_binding_generator_tag = void;
 

@@ -58,7 +58,7 @@ namespace detail
     template <typename TypeInfoPolicy>
     struct elem_type_data
     {
-        elem_type_data(int tid, typeinfo_pointer t) noexcept
+        elem_type_data(script_type_id_type tid, typeinfo_pointer t) noexcept
             : ti(t)
         {
             (void)tid; // unused
@@ -69,7 +69,7 @@ namespace detail
         typeinfo_pointer ti;
 
         [[nodiscard]]
-        int get_id() const
+        script_type_id_type get_id() const
         {
             return TypeInfoPolicy::get_type_id(ti);
         }
@@ -81,14 +81,14 @@ namespace detail
     template <>
     struct elem_type_data<typeinfo_identity>
     {
-        int type_id;
+        script_type_id_type type_id;
         typeinfo_pointer ti;
 
-        elem_type_data(int tid, typeinfo_pointer t) noexcept
+        elem_type_data(script_type_id_type tid, typeinfo_pointer t) noexcept
             : type_id(tid), ti(t) {}
 
         [[nodiscard]]
-        int get_id() const
+        script_type_id_type get_id() const
         {
             return type_id;
         }
@@ -139,7 +139,7 @@ private:
     class impl_interface
     {
     public:
-        impl_interface(int type_id, typeinfo_pointer ti)
+        impl_interface(script_type_id_type type_id, typeinfo_pointer ti)
             : m_type_data(type_id, ti) {}
 
         ~impl_interface() = default;
@@ -155,7 +155,7 @@ private:
             return m_type_data.ti;
         }
 
-        int elem_type_id() const
+        script_type_id_type elem_type_id() const
         {
             return m_type_data.get_id();
         }
@@ -213,13 +213,13 @@ private:
 
     // Base interface for all primitive types with determined type ID,
     // which means this base class is not designed for enums.
-    template <int TypeId>
+    template <script_type_id_type TypeId>
     class impl_primitive_base : public impl_interface
     {
     public:
         using impl_interface::impl_interface;
 
-        int elem_type_id() const noexcept
+        script_type_id_type elem_type_id() const noexcept
         {
             ASBIND20_ASSERT(impl_interface::elem_type_id() == TypeId);
             return TypeId;
@@ -663,7 +663,7 @@ private:
         alignas(value_type) internal_data_type m_internal;
     };
 
-    template <int TypeId>
+    template <script_type_id_type TypeId>
     using impl_primitive = impl_storage<primitive_type_of_t<TypeId>, impl_primitive_base<TypeId>>;
     using impl_enum = impl_storage<compat::script_enum_value_type, impl_interface>;
 
@@ -1185,7 +1185,7 @@ private:
     template <typename Visitor>
     decltype(auto) visit_impl(Visitor&& vis)
     {
-        int type_id = element_type_id();
+        auto type_id = element_type_id();
         auto& base = impl();
 
         if(is_primitive_type(type_id))
@@ -1241,7 +1241,7 @@ case AS_NAMESPACE_QUALIFIER as_type_id:                                       \
     template <typename Visitor>
     decltype(auto) visit_impl(Visitor&& vis) const
     {
-        int type_id = element_type_id();
+        auto type_id = element_type_id();
         const auto& base = impl();
 
         if(is_primitive_type(type_id))
@@ -1296,7 +1296,7 @@ case AS_NAMESPACE_QUALIFIER as_type_id:                                         
 
     template <typename... Args>
     void init_impl(
-        int type_id, typeinfo_pointer ti, script_init_list_repeat* ilist = nullptr
+        script_type_id_type type_id, typeinfo_pointer ti, script_init_list_repeat* ilist = nullptr
     )
     {
         ASBIND20_ASSERT(!is_void_type(type_id));
@@ -1392,7 +1392,7 @@ public:
         );
     }
 
-    small_vector(engine_pointer engine, int type_id)
+    small_vector(engine_pointer engine, script_type_id_type type_id)
     {
         if(is_primitive_type(type_id) && !is_enum_type(type_id))
             init_impl(type_id, nullptr);
@@ -1405,12 +1405,12 @@ public:
         }
     }
 
-    small_vector(engine_reference engine, int type_id)
+    small_vector(engine_reference engine, script_type_id_type type_id)
         : small_vector(std::addressof(engine), type_id)
     {}
 
     template <script_engine_pointer_like Engine>
-    small_vector(const Engine& engine, int type_id)
+    small_vector(const Engine& engine, script_type_id_type type_id)
         : small_vector(engine.get(), type_id)
     {}
 
@@ -1433,7 +1433,7 @@ public:
     }
 
     [[nodiscard]]
-    int element_type_id() const
+    script_type_id_type element_type_id() const
     {
         return impl().elem_type_id();
     }
