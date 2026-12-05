@@ -12,6 +12,7 @@ Update
 - Add an optional `{fmt}` backend for formatting APIs.
   User can define ``ASBIND20_USE_FMTLIB`` to enable it. The default backend is still ``std::format`` if available.
 - ``namespace asbind20::compat`` changed to ``namespace asbind20::inline compat``.
+- Tools for easily printing script enum names.
 
 Bug fix
 ~~~~~~~
