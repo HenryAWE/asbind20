@@ -20,11 +20,13 @@ TEST(TestIO, EnumMap)
     {
         io::enum_names_map empty_map(nullptr);
         EXPECT_EQ(empty_map.size(), 0);
+        EXPECT_EQ(empty_map.unique_key_count(), 0);
         EXPECT_THAT(empty_map, ::testing::IsEmpty());
     }
 
     io::enum_names_map em(*ti);
     EXPECT_EQ(em.size(), 3);
+    EXPECT_EQ(em.unique_key_count(), 2);
     EXPECT_EQ(em.count(-1), 0);
     EXPECT_EQ(em.count(0), 2);
     EXPECT_EQ(em.count(1), 1);

@@ -40,6 +40,26 @@ public:
     }
 
     [[nodiscard]]
+    size_type unique_key_count() const
+    {
+        if(m_strs.empty())
+            return 0;
+
+        size_type result = 1;
+        auto prev = m_strs.begin();
+
+        for(auto it = std::next(prev); it != m_strs.end(); ++it)
+        {
+            if(prev->first == it->first)
+            {
+                ++result;
+                prev = it;
+            }
+        }
+        return result;
+    }
+
+    [[nodiscard]]
     bool empty() const noexcept
     {
         return size() == 0;
