@@ -34,7 +34,6 @@ public:
     {
         if(!ti) [[unlikely]]
             return;
-        m_type_name = ti->GetName();
         construct_from(*ti);
     }
 
@@ -189,6 +188,11 @@ private:
             const char* name = ti.GetEnumValueByIndex(i, &key);
             m_strs.insert(std::make_pair(key, name));
         }
+
+        if(count == 0) [[unlikely]]
+            return; // not a enum
+        // Only save type name for enum
+        m_type_name = ti.GetName();
     }
 };
 } // namespace asbind20::io

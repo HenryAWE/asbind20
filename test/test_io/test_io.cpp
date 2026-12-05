@@ -9,6 +9,7 @@ TEST(TestIO, EnumMap)
 {
     using namespace asbind20;
     auto engine = make_script_engine();
+    asbind_test::setup_message_callback(engine);
 
     auto* m = create_module(engine, "test");
     ASSERT_THAT(m, ::testing::NotNull());
