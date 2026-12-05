@@ -1,6 +1,7 @@
 #ifndef ASBIND20_IO_SCRIPT_ENUM_IO_HPP
 #define ASBIND20_IO_SCRIPT_ENUM_IO_HPP
 
+#include <iterator>
 #include <algorithm>
 #include <cstddef>
 #include <map>
@@ -29,7 +30,7 @@ public:
     enum_names_map& operator=(const enum_names_map&) = default;
     enum_names_map& operator=(enum_names_map&&) noexcept = default;
 
-    explicit enum_names_map(typeinfo_pointer ti)
+    explicit enum_names_map(const_typeinfo_pointer ti)
     {
         if(!ti) [[unlikely]]
             return;
@@ -37,7 +38,7 @@ public:
         construct_from(*ti);
     }
 
-    explicit enum_names_map(typeinfo_reference ti)
+    explicit enum_names_map(const_typeinfo_reference ti)
         : enum_names_map(std::addressof(ti)) {}
 
     [[nodiscard]]
@@ -47,21 +48,13 @@ public:
     }
 
     [[nodiscard]]
-    size_type unique_key_count() const
+    size_type unique_key_count() const noexcept
     {
-        if(m_strs.empty())
-            return 0;
-
-        size_type result = 1;
-        auto prev = m_strs.begin();
-
-        for(auto it = std::next(prev); it != m_strs.end(); ++it)
+        size_type result = 0;
+        for(auto it = m_strs.begin(); it != m_strs.end();)
         {
-            if(prev->first == it->first)
-            {
-                ++result;
-                prev = it;
-            }
+            ++result;
+            it = m_strs.upper_bound(it->first);
         }
         return result;
     }

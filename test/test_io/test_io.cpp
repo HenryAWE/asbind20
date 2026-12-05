@@ -65,6 +65,41 @@ TEST(TestIO, EnumMap)
     EXPECT_EQ(out_it_helper(1), "c");
 }
 
+TEST(TestIO, EnumMapUniqueKeyCount)
+{
+    using namespace asbind20;
+    auto engine = make_script_engine();
+    asbind_test::setup_message_callback(engine);
+
+    auto* m = create_module(engine, "test");
+    ASSERT_THAT(m, ::testing::NotNull());
+    m->AddScriptSection(
+        "test",
+        "enum A {a0=0,a1=1,a2=1};"
+        "enum B {b0=0,b1=1,b2=2};"
+        "enum C {c0=5,c1=5,c2=5};"
+        "enum D {d0=0,d1=0,d2=1,d3=2};"
+        "enum E {e0=7};"
+    );
+    ASSERT_GE(m->Build(), 0);
+
+    auto unique_count = [m](const char* name) -> io::enum_names_map::size_type
+    {
+        auto* ti = m->GetTypeInfoByName(name);
+        EXPECT_THAT(ti, ::testing::NotNull())
+            << "name = " << name;
+        if(!ti)
+            return 0;
+        return io::enum_names_map(*ti).unique_key_count();
+    };
+
+    EXPECT_EQ(unique_count("A"), 2);
+    EXPECT_EQ(unique_count("B"), 3);
+    EXPECT_EQ(unique_count("C"), 1);
+    EXPECT_EQ(unique_count("D"), 3);
+    EXPECT_EQ(unique_count("E"), 1);
+}
+
 TEST(TestIO, IOStreamWrapper)
 {
     std::stringstream ss;
