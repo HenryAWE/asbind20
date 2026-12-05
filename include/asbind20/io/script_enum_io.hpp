@@ -1,8 +1,13 @@
 #ifndef ASBIND20_IO_SCRIPT_ENUM_IO_HPP
 #define ASBIND20_IO_SCRIPT_ENUM_IO_HPP
 
+#include <algorithm>
+#include <cstddef>
 #include <map>
-#include "../memory.hpp"
+#include <memory>
+#include <string>
+#include <utility>
+#include "../fwd.hpp"
 
 namespace asbind20::io
 {
@@ -17,15 +22,15 @@ public:
     using iterator = const_iterator;
     using size_type = std::size_t;
 
-    enum_names_map(typeinfo_pointer ti)
+    explicit enum_names_map(typeinfo_pointer ti)
     {
         if(!ti) [[unlikely]]
             return;
-        m_ti.reset(ti);
+        m_type_name = ti->GetName();
         construct_from(*ti);
     }
 
-    enum_names_map(typeinfo_reference ti)
+    explicit enum_names_map(typeinfo_reference ti)
         : enum_names_map(std::addressof(ti)) {}
 
     [[nodiscard]]
@@ -64,23 +69,21 @@ public:
         const auto it = find_first(key);
         if(it != m_strs.end())
         {
-            auto& str = it->second;
+            const auto& str = it->second;
             return std::copy(str.cbegin(), str.cend(), out);
         }
 
-
-        bool has_name = m_ti != nullptr;
+        const bool has_name = !m_type_name.empty();
         if(has_name)
         {
-            cstring_ref name = m_ti->GetName();
-            out = std::copy_n(name.c_str(), name.size(), out);
+            out = std::copy(m_type_name.cbegin(), m_type_name.cend(), out);
             *out = '(';
             ++out;
         }
 
         {
             using std::to_string;
-            std::string val = to_string(key);
+            const std::string val = to_string(key);
             out = std::copy(val.cbegin(), val.cend(), out);
         }
 
@@ -96,26 +99,15 @@ public:
     [[nodiscard]]
     std::string description(key_type key) const
     {
-        std::string result;
         const auto it = find_first(key);
         if(it != m_strs.end())
-        {
-            result = it->second;
-        }
-        else
-        {
-            using std::to_string;
-            if(m_ti) [[likely]]
-            {
-                result = string_concat(
-                    m_ti->GetName(), '(', to_string(key), ')'
-                );
-            }
-            else
-                result = to_string(key);
-        }
+            return it->second;
 
-        return result;
+        using std::to_string;
+        if(m_type_name.empty())
+            return to_string(key);
+
+        return m_type_name + '(' + to_string(key) + ')';
     }
 
     const_iterator cbegin() const noexcept
@@ -139,7 +131,7 @@ public:
     }
 
 private:
-    script_typeinfo m_ti;
+    std::string m_type_name;
     underlying_type m_strs;
 
     /**
