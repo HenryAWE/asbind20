@@ -16,11 +16,18 @@ class enum_names_map
 public:
     using key_type = compat::script_enum_value_type;
     using mapped_type = std::string;
-    using underlying_type = std::multimap<key_type, mapped_type>;
-    using value_type = underlying_type::value_type;
-    using const_iterator = underlying_type::const_iterator;
+    using container_type = std::multimap<key_type, mapped_type>;
+    using value_type = container_type::value_type;
+    using const_iterator = container_type::const_iterator;
     using iterator = const_iterator;
     using size_type = std::size_t;
+
+    enum_names_map() = delete;
+    enum_names_map(const enum_names_map&) = default;
+    enum_names_map(enum_names_map&&) noexcept = default;
+
+    enum_names_map& operator=(const enum_names_map&) = default;
+    enum_names_map& operator=(enum_names_map&&) noexcept = default;
 
     explicit enum_names_map(typeinfo_pointer ti)
     {
@@ -59,10 +66,30 @@ public:
         return result;
     }
 
+    /**
+     * @brief Find the first name registered for the given value
+     *
+     * @note `std::multimap::find` may return @b any element with an equivalent key, so use
+     *       `lower_bound` to always get the first declared name.
+     */
+    [[nodiscard]]
+    const_iterator find_first(key_type key) const noexcept
+    {
+        const auto it = m_strs.lower_bound(key);
+        if(it != m_strs.end() && it->first != key)
+            return m_strs.end();
+        return it;
+    }
+
     [[nodiscard]]
     bool empty() const noexcept
     {
         return size() == 0;
+    }
+
+    explicit operator bool() const noexcept
+    {
+        return !empty();
     }
 
     [[nodiscard]]
@@ -119,15 +146,9 @@ public:
     [[nodiscard]]
     std::string description(key_type key) const
     {
-        const auto it = find_first(key);
-        if(it != m_strs.end())
-            return it->second;
-
-        using std::to_string;
-        if(m_type_name.empty())
-            return to_string(key);
-
-        return m_type_name + '(' + to_string(key) + ')';
+        std::string result;
+        copy_description_to(std::back_inserter(result), key);
+        return result;
     }
 
     const_iterator cbegin() const noexcept
@@ -150,24 +171,19 @@ public:
         return cend();
     }
 
+    const std::string& get_type_name() const noexcept
+    {
+        return m_type_name;
+    }
+
+    const container_type& get_container() const noexcept
+    {
+        return m_strs;
+    }
+
 private:
     std::string m_type_name;
-    underlying_type m_strs;
-
-    /**
-     * @brief Find the first name registered for the given value
-     *
-     * @note `std::multimap::find` may return @b any element with an equivalent key, so use
-     *       `lower_bound` to always get the first declared name.
-     */
-    [[nodiscard]]
-    const_iterator find_first(key_type key) const noexcept
-    {
-        const auto it = m_strs.lower_bound(key);
-        if(it != m_strs.end() && it->first != key)
-            return m_strs.end();
-        return it;
-    }
+    container_type m_strs;
 
     void construct_from(const_typeinfo_reference ti)
     {

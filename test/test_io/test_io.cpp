@@ -22,6 +22,7 @@ TEST(TestIO, EnumMap)
         EXPECT_EQ(empty_map.size(), 0);
         EXPECT_EQ(empty_map.unique_key_count(), 0);
         EXPECT_THAT(empty_map, ::testing::IsEmpty());
+        EXPECT_FALSE(empty_map);
     }
 
     io::enum_names_map em(*ti);
@@ -31,6 +32,7 @@ TEST(TestIO, EnumMap)
     EXPECT_EQ(em.count(0), 2);
     EXPECT_EQ(em.count(1), 1);
     EXPECT_THAT(em, ::testing::Not(::testing::IsEmpty()));
+    EXPECT_TRUE(em);
 
     using ::testing::_;
     using ::testing::Pair;
