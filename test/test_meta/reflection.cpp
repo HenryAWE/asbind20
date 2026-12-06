@@ -486,7 +486,8 @@ namespace
 enum my_enum0 : int
 {
     zero = 0,
-    one = 1
+    one = 1,
+    should_be_renamed [[= asbind20::rename("two")]] = 2
 };
 
 enum my_scoped_enum0 : int
@@ -504,7 +505,8 @@ TEST(Reflection, Enum)
 
     enum_<my_enum0>(engine, "my_enum0")
         .value(reflect<^^my_enum0::zero>())
-        .value(reflect<^^my_enum0::one>());
+        .value(reflect<^^my_enum0::one>())
+        .value(reflect<^^my_enum0::should_be_renamed>()); // renamed to "two"
 
     enum_<my_scoped_enum0>(engine, "my_scoped_enum0")
         .value(reflect<^^my_scoped_enum0::scoped_zero>())
@@ -513,12 +515,17 @@ TEST(Reflection, Enum)
     {
         auto ti = engine->GetTypeInfoByName("my_enum0");
         ASSERT_THAT(ti, ::testing::NotNull());
-        EXPECT_EQ(ti->GetEnumValueCount(), 2);
+        EXPECT_EQ(ti->GetEnumValueCount(), 3);
 
         compat::script_enum_value_type val;
         cstring_ref str = ti->GetEnumValueByIndex(0, &val);
         EXPECT_EQ(str, "zero");
         EXPECT_EQ(static_cast<my_enum0>(val), my_enum0::zero);
+
+        // renamed enumerator
+        str = ti->GetEnumValueByIndex(2, &val);
+        EXPECT_EQ(str, "two");
+        EXPECT_EQ(static_cast<my_enum0>(val), my_enum0::should_be_renamed);
     }
 
     {
