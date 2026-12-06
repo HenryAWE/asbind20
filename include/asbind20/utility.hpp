@@ -512,14 +512,16 @@ inline auto sizeof_script_type(
 }
 
 [[nodiscard]]
-inline auto sizeof_script_type(const_engine_reference engine, int type_id)
+inline auto sizeof_script_type(
+    const_engine_reference engine, script_type_id_type type_id
+)
 {
     return sizeof_script_type(std::addressof(engine), type_id);
 }
 
 template <script_engine_pointer_like Engine>
 [[nodiscard]]
-auto sizeof_script_type(const Engine& engine, int type_id)
+auto sizeof_script_type(const Engine& engine, script_type_id_type type_id)
 {
     return sizeof_script_type(engine.get(), type_id);
 }
@@ -534,7 +536,9 @@ auto sizeof_script_type(const Engine& engine, int type_id)
  *
  * @warning Please make sure the destination has enough space for the value
  */
-inline std::size_t copy_primitive_value(void* dst, const void* src, int type_id)
+inline std::size_t copy_primitive_value(
+    void* dst, const void* src, script_type_id_type type_id
+)
 {
     ASBIND20_ASSERT(dst && src);
     ASBIND20_ASSERT(is_primitive_type(type_id));
