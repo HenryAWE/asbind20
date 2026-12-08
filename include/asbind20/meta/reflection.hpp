@@ -55,6 +55,24 @@ consteval std::vector<std::meta::info> registrable_members_of(
     throw std::meta::exception("invalid reflection", r);
 }
 
+consteval std::vector<std::meta::info> registrable_methods_of(
+    std::meta::info r,
+    std::meta::access_context ctx = std::meta::access_context::current()
+)
+{
+    auto base = registrable_members_of(r, ctx);
+    return base |
+           std::views::filter(
+               [](std::meta::info v) -> bool
+               {
+                   bool skip_this = !is_function(v);
+                   skip_this |= is_constructor(v) || is_destructor(v);
+                   return !skip_this;
+               }
+           ) |
+           std::ranges::to<std::vector>();
+}
+
 consteval std::string_view script_integral_name_of(std::meta::info r);
 
 consteval std::string_view script_symbol_of(

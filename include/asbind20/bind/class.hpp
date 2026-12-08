@@ -2695,6 +2695,22 @@ public:
     ASBIND20_BG_INTERFACE_DEFINE_OP(Derived, opPreInc)
     ASBIND20_BG_INTERFACE_DEFINE_OP(Derived, opPreDec)
 
+#ifdef ASBIND20_HAS_LIB_REFLECTION
+
+    Derived& register_all_methods()
+    {
+        template for(
+            constexpr auto i :
+            std::define_static_array(meta::registrable_methods_of(^^Class)))
+        {
+            this->method(reflect<i>());
+        }
+
+        return derived();
+    }
+
+#endif
+
 private:
     template <
         typename Fn,
@@ -4379,6 +4395,36 @@ public:
         this->opImplConv<OtherClass>(other.get_name());
         return *this;
     }
+
+#ifdef ASBIND20_HAS_LIB_REFLECTION
+
+    basic_value_class register_all_members()
+    {
+        template for(
+            constexpr std::meta::info i :
+            std::define_static_array(meta::registrable_members_of(^^Class)))
+        {
+            if constexpr(is_constructor(i))
+            {
+                if constexpr(is_default_constructor(i))
+                    this->default_constructor();
+                else if constexpr(is_copy_constructor(i))
+                    this->copy_constructor();
+                else
+                {
+                    // TODO: Implement this
+                }
+            }
+            else if constexpr(is_destructor(i))
+                this->destructor();
+            else if constexpr(is_function(i))
+                this->method(reflect<i>());
+        }
+
+        return *this;
+    }
+
+#endif
 };
 
 template <typename Class, bool ForceGeneric = false, typename Listener = default_listener>

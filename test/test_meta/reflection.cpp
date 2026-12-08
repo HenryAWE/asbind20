@@ -602,4 +602,74 @@ TEST(Reflection, Namespace)
     }
 }
 
+namespace
+{
+struct all_mems_val_class
+{
+    int foo() const
+    {
+        return 1013;
+    }
+
+    void bar(int v)
+    {
+        EXPECT_EQ(v, 42);
+    }
+};
+
+void check_registered_all_mems_val_class(asbind20::engine_reference engine)
+{
+    using namespace  asbind20;
+
+    auto* m = create_module(engine, "all_mems_val_class");
+    ASSERT_THAT(m, ::testing::NotNull());
+    m->AddScriptSection(
+        "all_mems_val_class",
+        "int run0()\n"
+        "{\n"
+        "    all_mems_val_class v;\n"
+        "    v.bar(42);\n"
+        "    return v.foo();\n"
+        "}"
+    );
+    ASSERT_GE(m->Build(), 0);
+
+    {
+        auto* f = m->GetFunctionByName("run0");
+        ASSERT_THAT(f, ::testing::NotNull());
+
+        request_context ctx(engine);
+        auto result = script_invoke<int>(ctx, f);
+        ASBIND_TEST_EXPECT_INVOKE_RESULT(result);
+        EXPECT_EQ(result.value(), 1013);
+    }
+}
+} // namespace
+
+TEST(Reflection, ClassRegisterAllMethods)
+{
+    using namespace asbind20;
+    auto engine = make_script_engine();
+    asbind_test::setup_message_callback(engine);
+
+    value_class<all_mems_val_class, true>(engine, "all_mems_val_class")
+        .default_constructor()
+        .destructor()
+        .register_all_methods();
+
+    check_registered_all_mems_val_class(*engine);
+}
+
+TEST(Reflection, ValueClassRegisterAllMembers)
+{
+    using namespace asbind20;
+    auto engine = make_script_engine();
+    asbind_test::setup_message_callback(engine);
+
+    value_class<all_mems_val_class, true>(engine, "all_mems_val_class")
+        .register_all_members();
+
+    check_registered_all_mems_val_class(*engine);
+}
+
 #endif
