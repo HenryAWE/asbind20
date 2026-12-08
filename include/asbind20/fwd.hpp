@@ -89,8 +89,11 @@ namespace io
     using binary_stream_interface = AS_NAMESPACE_QUALIFIER asIBinaryStream;
 } // namespace io
 
-namespace compat
+inline namespace compat
 {
+    using script_type_flags_type = AS_NAMESPACE_QUALIFIER asQWORD;
+    using script_type_id_type = int;
+
 #ifndef ASBIND20_HAS_SCRIPT_ENUM_UNDERLYING_TYPE
     using script_enum_value_type = int;
 

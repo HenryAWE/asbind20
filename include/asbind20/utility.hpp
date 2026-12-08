@@ -11,7 +11,6 @@
 
 #include <cstdint>
 #include <cstddef>
-#include <cstring>
 #include <string>
 #include <span>
 #include <utility>
@@ -21,7 +20,6 @@
 #include <type_traits>
 #include <concepts>
 #include "fwd.hpp"
-#include "detail/err_handler.hpp"
 #include "util/strutil.hpp"
 #include "util/ctxutil.hpp"
 #include "util/unreachable.hpp"
@@ -296,7 +294,7 @@ using primitive_type_of_t = typename primitive_type_of<TypeId>::type;
  * @brief Check if a type id refers to void
  */
 [[nodiscard]]
-constexpr bool is_void_type(int type_id) noexcept
+constexpr bool is_void_type(script_type_id_type type_id) noexcept
 {
     return type_id == (AS_NAMESPACE_QUALIFIER asTYPEID_VOID);
 }
@@ -305,7 +303,7 @@ constexpr bool is_void_type(int type_id) noexcept
  * @brief Check if a type id refers to a primitive type
  */
 [[nodiscard]]
-constexpr bool is_primitive_type(int type_id) noexcept
+constexpr bool is_primitive_type(script_type_id_type type_id) noexcept
 {
     return !(type_id & ~(AS_NAMESPACE_QUALIFIER asTYPEID_MASK_SEQNBR));
 }
@@ -314,21 +312,21 @@ constexpr bool is_primitive_type(int type_id) noexcept
  * @brief Check if a type id refers to an enum type
  */
 [[nodiscard]]
-constexpr bool is_enum_type(int type_id) noexcept
+constexpr bool is_enum_type(script_type_id_type type_id) noexcept
 {
     return is_primitive_type(type_id) &&
            type_id > AS_NAMESPACE_QUALIFIER asTYPEID_DOUBLE;
 }
 
 [[nodiscard]]
-constexpr bool is_floating_point(int type_id) noexcept
+constexpr bool is_floating_point(script_type_id_type type_id) noexcept
 {
     return type_id == AS_NAMESPACE_QUALIFIER asTYPEID_FLOAT ||
            type_id == AS_NAMESPACE_QUALIFIER asTYPEID_DOUBLE;
 }
 
 [[nodiscard]]
-constexpr bool is_integral(int type_id) noexcept
+constexpr bool is_integral(script_type_id_type type_id) noexcept
 {
     return (type_id >= AS_NAMESPACE_QUALIFIER asTYPEID_BOOL &&
             type_id <= AS_NAMESPACE_QUALIFIER asTYPEID_UINT64) ||
@@ -336,13 +334,13 @@ constexpr bool is_integral(int type_id) noexcept
 }
 
 [[nodiscard]]
-constexpr bool is_bool_type(int type_id) noexcept
+constexpr bool is_bool_type(script_type_id_type type_id) noexcept
 {
     return type_id == AS_NAMESPACE_QUALIFIER asTYPEID_BOOL;
 }
 
 [[nodiscard]]
-constexpr bool is_unsigned(int type_id) noexcept
+constexpr bool is_unsigned(script_type_id_type type_id) noexcept
 {
     return type_id == AS_NAMESPACE_QUALIFIER asTYPEID_BOOL ||
            type_id == AS_NAMESPACE_QUALIFIER asTYPEID_UINT8 ||
@@ -352,7 +350,7 @@ constexpr bool is_unsigned(int type_id) noexcept
 }
 
 [[nodiscard]]
-constexpr bool is_signed(int type_id) noexcept
+constexpr bool is_signed(script_type_id_type type_id) noexcept
 {
     return type_id == AS_NAMESPACE_QUALIFIER asTYPEID_INT8 ||
            type_id == AS_NAMESPACE_QUALIFIER asTYPEID_INT16 ||
@@ -364,7 +362,7 @@ constexpr bool is_signed(int type_id) noexcept
  * @brief Check if a type id refers to an object handle
  */
 [[nodiscard]]
-constexpr bool is_objhandle(int type_id) noexcept
+constexpr bool is_objhandle(script_type_id_type type_id) noexcept
 {
     return type_id & (AS_NAMESPACE_QUALIFIER asTYPEID_OBJHANDLE);
 }
@@ -514,14 +512,16 @@ inline auto sizeof_script_type(
 }
 
 [[nodiscard]]
-inline auto sizeof_script_type(const_engine_reference engine, int type_id)
+inline auto sizeof_script_type(
+    const_engine_reference engine, script_type_id_type type_id
+)
 {
     return sizeof_script_type(std::addressof(engine), type_id);
 }
 
 template <script_engine_pointer_like Engine>
 [[nodiscard]]
-auto sizeof_script_type(const Engine& engine, int type_id)
+auto sizeof_script_type(const Engine& engine, script_type_id_type type_id)
 {
     return sizeof_script_type(engine.get(), type_id);
 }
@@ -536,7 +536,9 @@ auto sizeof_script_type(const Engine& engine, int type_id)
  *
  * @warning Please make sure the destination has enough space for the value
  */
-inline std::size_t copy_primitive_value(void* dst, const void* src, int type_id)
+inline std::size_t copy_primitive_value(
+    void* dst, const void* src, script_type_id_type type_id
+)
 {
     ASBIND20_ASSERT(dst && src);
     ASBIND20_ASSERT(is_primitive_type(type_id));
@@ -1038,15 +1040,12 @@ private:
 };
 
 [[nodiscard]]
-inline function_pointer get_default_factory(const_typeinfo_pointer ti)
+inline function_pointer get_default_factory(const_typeinfo_reference ti)
 {
-    if(!ti) [[unlikely]]
-        return nullptr;
-
-    const AS_NAMESPACE_QUALIFIER asUINT count = ti->GetFactoryCount();
-    for(AS_NAMESPACE_QUALIFIER asUINT i = 0; i < count; ++i)
+    auto count = ti.GetFactoryCount();
+    for(decltype(count) i = 0; i < count; ++i)
     {
-        function_pointer func = ti->GetFactoryByIndex(i);
+        function_pointer func = ti.GetFactoryByIndex(i);
         if(func->GetParamCount() == 0)
             return func;
     }
@@ -1055,16 +1054,21 @@ inline function_pointer get_default_factory(const_typeinfo_pointer ti)
 }
 
 [[nodiscard]]
-inline function_pointer get_default_constructor(const_typeinfo_pointer ti)
+inline function_pointer get_default_factory(const_typeinfo_pointer ti)
 {
     if(!ti) [[unlikely]]
         return nullptr;
+    return get_default_factory(*ti);
+}
 
-    const AS_NAMESPACE_QUALIFIER asUINT count = ti->GetBehaviourCount();
-    for(AS_NAMESPACE_QUALIFIER asUINT i = 0; i < count; ++i)
+[[nodiscard]]
+inline function_pointer get_default_constructor(const_typeinfo_reference ti)
+{
+    auto count = ti.GetBehaviourCount();
+    for(decltype(count) i = 0; i < count; ++i)
     {
         AS_NAMESPACE_QUALIFIER asEBehaviours beh;
-        function_pointer func = ti->GetBehaviourByIndex(i, &beh);
+        function_pointer func = ti.GetBehaviourByIndex(i, &beh);
         if(beh == AS_NAMESPACE_QUALIFIER asBEHAVE_CONSTRUCT)
         {
             if(func->GetParamCount() == 0)
@@ -1076,10 +1080,18 @@ inline function_pointer get_default_constructor(const_typeinfo_pointer ti)
 }
 
 [[nodiscard]]
+inline function_pointer get_default_constructor(const_typeinfo_pointer ti)
+{
+    if(!ti) [[unlikely]]
+        return nullptr;
+    return get_default_constructor(*ti);
+}
+
+[[nodiscard]]
 inline function_pointer get_weakref_flag(const_typeinfo_reference ti)
 {
-    const AS_NAMESPACE_QUALIFIER asUINT count = ti.GetBehaviourCount();
-    for(AS_NAMESPACE_QUALIFIER asUINT i = 0; i < count; ++i)
+    auto count = ti.GetBehaviourCount();
+    for(decltype(count) i = 0; i < count; ++i)
     {
         AS_NAMESPACE_QUALIFIER asEBehaviours beh;
         function_pointer func = ti.GetBehaviourByIndex(i, &beh);
