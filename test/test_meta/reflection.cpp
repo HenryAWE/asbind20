@@ -495,6 +495,13 @@ enum my_scoped_enum0 : int
     scoped_zero = 0,
     scoped_one = 1
 };
+
+enum class enum_with_skipper
+{
+    neg_val = -1,
+    skipped [[= asbind20::skip]] = 0,
+    val = 1,
+};
 } // namespace
 
 TEST(Reflection, Enum)
@@ -537,6 +544,32 @@ TEST(Reflection, Enum)
         cstring_ref str = ti->GetEnumValueByIndex(0, &val);
         EXPECT_EQ(str, "scoped_zero");
         EXPECT_EQ(static_cast<my_enum0>(val), my_scoped_enum0::scoped_zero);
+    }
+}
+
+TEST(Reflection, EnumAllEnumerators)
+{
+    using namespace asbind20;
+    auto engine = make_script_engine();
+    asbind_test::setup_message_callback(engine);
+
+    enum_<enum_with_skipper>(engine, "enum_with_skipper")
+        .register_all_values();
+
+    {
+        auto ti = engine->GetTypeInfoByName("enum_with_skipper");
+        ASSERT_THAT(ti, ::testing::NotNull());
+        EXPECT_EQ(ti->GetEnumValueCount(), 2)
+            << "one value should be skipped";
+
+        compat::script_enum_value_type val;
+        cstring_ref str = ti->GetEnumValueByIndex(0, &val);
+        EXPECT_EQ(str, "neg_val");
+        EXPECT_EQ(static_cast<enum_with_skipper>(val), enum_with_skipper::neg_val);
+
+        str = ti->GetEnumValueByIndex(1, &val);
+        EXPECT_EQ(str, "val");
+        EXPECT_EQ(static_cast<enum_with_skipper>(val), enum_with_skipper::val);
     }
 }
 

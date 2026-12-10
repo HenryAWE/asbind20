@@ -34,6 +34,13 @@ consteval std::vector<std::meta::info> registrable_members_of(
     std::meta::access_context ctx = std::meta::access_context::current()
 )
 {
+    if(is_enum_type(r))
+    {
+        return std::meta::enumerators_of(r) |
+               std::views::filter(std::not_fn(&is_skipped)) |
+               std::ranges::to<std::vector>();
+    }
+
     std::vector base =
         std::meta::members_of(r, ctx) |
         std::views::filter(std::not_fn(&is_skipped)) |
