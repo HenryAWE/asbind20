@@ -4484,6 +4484,8 @@ public:
                 this->destructor();
             else if constexpr(is_function(i))
                 this->method(reflect<i>());
+            else if constexpr(is_class_member(i))
+                this->property(reflect<i>());
         }
 
         return *this;

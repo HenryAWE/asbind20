@@ -682,7 +682,7 @@ void check_registered_all_mems_val_class(asbind20::engine_reference engine)
         "{\n"
         "    all_mems_val_class v(val: 7);\n"
         "    v.bar(7);\n"
-        "    return v.foo();\n"
+        "    return v.value;\n"
         "}"
     );
     ASSERT_GE(m->Build(), 0);
@@ -695,6 +695,16 @@ void check_registered_all_mems_val_class(asbind20::engine_reference engine)
         auto result = script_invoke<int>(ctx, f);
         ASBIND_TEST_EXPECT_INVOKE_RESULT(result);
         EXPECT_EQ(result.value(), 1013);
+    }
+
+    {
+        auto* f = m->GetFunctionByName("run1");
+        ASSERT_THAT(f, ::testing::NotNull());
+
+        request_context ctx(engine);
+        auto result = script_invoke<int>(ctx, f);
+        ASBIND_TEST_EXPECT_INVOKE_RESULT(result);
+        EXPECT_EQ(result.value(), 7);
     }
 }
 } // namespace
@@ -709,6 +719,7 @@ TEST(Reflection, ClassRegisterAllMethods)
         .default_constructor()
         .constructor<int>("int val")
         .destructor()
+        .property("int value", &all_mems_val_class::value)
         .register_all_methods();
 
     check_registered_all_mems_val_class(*engine);
