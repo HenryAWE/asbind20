@@ -2,6 +2,7 @@
 #define ASBIND20_META_REFLECTION_HPP
 
 #include <cstdint>
+#include <ranges>
 #include "../util/strutil.hpp"
 #include "../utility.hpp"
 #include "refl_common.hpp"
@@ -12,6 +13,23 @@
 
 namespace asbind20::meta
 {
+template <std::meta::reflection_range Range>
+consteval std::meta::info tuple_of(Range&& r)
+{
+    return std::meta::substitute(^^std::tuple, std::forward<Range>(r));
+}
+
+consteval std::meta::info tuple_of_parameters(std::meta::info r)
+{
+    auto v =
+        std::meta::parameters_of(r) |
+        std::views::transform(
+            [](std::meta::info v)
+            { return std::meta::type_of(v); }
+        );
+    return tuple_of(v);
+}
+
 consteval bool is_generic_function_type(std::meta::info r);
 
 consteval bool is_ptrref_type(std::meta::info r);
@@ -20,8 +38,64 @@ consteval std::meta::info remove_ptrref(std::meta::info r);
 
 consteval bool has_annotation_with_type(std::meta::info r, std::meta::info ann);
 
+consteval bool is_skipped(std::meta::info r)
+{
+    return has_annotation_with_type(r, ^^annotations::skip_t);
+}
+
 template <typename T>
 consteval std::optional<T> extract_last_annotation(std::meta::info r);
+
+consteval std::vector<std::meta::info> registrable_members_of(
+    std::meta::info r,
+    std::meta::access_context ctx = std::meta::access_context::current()
+)
+{
+    if(is_enum_type(r))
+    {
+        return std::meta::enumerators_of(r) |
+               std::views::filter(std::not_fn(&is_skipped)) |
+               std::ranges::to<std::vector>();
+    }
+
+    std::vector base =
+        std::meta::members_of(r, ctx) |
+        std::views::filter(std::not_fn(&is_skipped)) |
+        std::ranges::to<std::vector>();
+    if(is_class_type(r))
+    {
+        return base |
+               std::views::filter(
+                   [](std::meta::info v) -> bool
+                   {
+                       bool skip_this = is_static_member(v);
+                       skip_this |= is_move_constructor(v) || is_move_assignment(v);
+                       return !skip_this;
+                   }
+               ) |
+               std::ranges::to<std::vector>();
+    }
+
+    throw std::meta::exception("invalid reflection", r);
+}
+
+consteval std::vector<std::meta::info> registrable_methods_of(
+    std::meta::info r,
+    std::meta::access_context ctx = std::meta::access_context::current()
+)
+{
+    auto base = registrable_members_of(r, ctx);
+    return base |
+           std::views::filter(
+               [](std::meta::info v) -> bool
+               {
+                   bool skip_this = !is_function(v);
+                   skip_this |= is_constructor(v) || is_destructor(v);
+                   return !skip_this;
+               }
+           ) |
+           std::ranges::to<std::vector>();
+}
 
 consteval std::string_view script_integral_name_of(std::meta::info r);
 
@@ -64,38 +138,7 @@ consteval std::string_view script_parameter_list_declaration_of_with_calling_con
 consteval bool is_const_method_with_calling_convention(
     std::meta::info func,
     asbind20::detail::call_conv_type conv
-)
-{
-    if(conv == AS_NAMESPACE_QUALIFIER asCALL_THISCALL_ASGLOBAL)
-        return false;
-
-    if(conv == AS_NAMESPACE_QUALIFIER asCALL_THISCALL)
-    {
-        if(!std::meta::is_class_member(func))
-            throw std::meta::exception("asCALL_THISCALL requires member function", func);
-        return std::meta::is_const(func);
-    }
-
-    const bool obj_first =
-        conv == AS_NAMESPACE_QUALIFIER asCALL_CDECL_OBJFIRST ||
-        conv == AS_NAMESPACE_QUALIFIER asCALL_THISCALL_OBJFIRST;
-    const bool obj_last =
-        conv == AS_NAMESPACE_QUALIFIER asCALL_CDECL_OBJLAST ||
-        conv == AS_NAMESPACE_QUALIFIER asCALL_THISCALL_OBJLAST;
-
-    if(!obj_first && !obj_last)
-        return false;
-
-    auto params = std::meta::parameters_of(func);
-    if(params.empty())
-        return false;
-
-    auto param_type = std::meta::type_of(
-        // Prefer OBJFIRST like rest of the library if both are true
-        obj_first ? params.front() : params.back()
-    );
-    return std::meta::is_const(remove_ptrref(param_type));
-}
+);
 
 consteval std::string_view script_return_type_declaration_of(std::meta::info func);
 

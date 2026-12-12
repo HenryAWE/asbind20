@@ -139,6 +139,79 @@ TEST(Reflection, FuncSig)
     );
 }
 
+consteval std::vector<std::meta::info> collect_constructors(
+    std::meta::info cls, std::meta::access_context ctx = std::meta::access_context::current()
+)
+{
+    if(!is_class_type(cls))
+        throw std::meta::exception("must be class", cls);
+
+    auto pred = [](std::meta::info r) -> bool
+    {
+        if(!is_constructor(r))
+            return false;
+        bool spec =
+            is_default_constructor(r) ||
+            is_copy_constructor(r) ||
+            is_move_constructor(r);
+        return !spec;
+    };
+
+    return members_of(cls, ctx) |
+           std::views::filter(pred) |
+           std::ranges::to<std::vector>();
+}
+
+template <typename T>
+consteval std::span<const char* const> collect_ctor_arg_lists()
+{
+    std::vector<std::string> sigs;
+    auto ctors = collect_constructors(dealias(^^T));
+    for(auto i : ctors)
+    {
+        auto p_list = asbind20::meta::script_parameter_list_declaration_of_with_calling_convention(
+            i,
+            AS_NAMESPACE_QUALIFIER asCALL_CDECL
+        );
+        sigs.emplace_back(p_list);
+    }
+
+    std::vector<const char*> sv;
+    for(const auto& s : sigs)
+        sv.push_back(std::define_static_string(s));
+
+    return std::define_static_array(sv);
+}
+
+namespace
+{
+struct ctor_test
+{
+    ctor_test(int);
+    ctor_test(float x, float y);
+    ctor_test([[= asbind20::default_arg("42")]] std::uint8_t u8);
+};
+}
+
+TEST(Reflection, SpecFuncSig)
+{
+    static constexpr auto sigs = collect_ctor_arg_lists<ctor_test>();
+    static_assert(sigs.size() == 3);
+
+    EXPECT_THAT(
+        sigs,
+        ::testing::Contains(::testing::StrEq("int"))
+    );
+    EXPECT_THAT(
+        sigs,
+        ::testing::Contains(::testing::StrEq("float x,float y"))
+    );
+    EXPECT_THAT(
+        sigs,
+        ::testing::Contains(::testing::StrEq("uint8 u8=42"))
+    );
+}
+
 namespace
 {
 int global_fn(int arg)
@@ -413,13 +486,21 @@ namespace
 enum my_enum0 : int
 {
     zero = 0,
-    one = 1
+    one = 1,
+    should_be_renamed [[= asbind20::rename("two")]] = 2
 };
 
 enum my_scoped_enum0 : int
 {
     scoped_zero = 0,
     scoped_one = 1
+};
+
+enum class enum_with_skipper
+{
+    neg_val = -1,
+    skipped [[= asbind20::skip]] = 0,
+    val = 1,
 };
 } // namespace
 
@@ -431,7 +512,8 @@ TEST(Reflection, Enum)
 
     enum_<my_enum0>(engine, "my_enum0")
         .value(reflect<^^my_enum0::zero>())
-        .value(reflect<^^my_enum0::one>());
+        .value(reflect<^^my_enum0::one>())
+        .value(reflect<^^my_enum0::should_be_renamed>()); // renamed to "two"
 
     enum_<my_scoped_enum0>(engine, "my_scoped_enum0")
         .value(reflect<^^my_scoped_enum0::scoped_zero>())
@@ -440,12 +522,17 @@ TEST(Reflection, Enum)
     {
         auto ti = engine->GetTypeInfoByName("my_enum0");
         ASSERT_THAT(ti, ::testing::NotNull());
-        EXPECT_EQ(ti->GetEnumValueCount(), 2);
+        EXPECT_EQ(ti->GetEnumValueCount(), 3);
 
         compat::script_enum_value_type val;
         cstring_ref str = ti->GetEnumValueByIndex(0, &val);
         EXPECT_EQ(str, "zero");
         EXPECT_EQ(static_cast<my_enum0>(val), my_enum0::zero);
+
+        // renamed enumerator
+        str = ti->GetEnumValueByIndex(2, &val);
+        EXPECT_EQ(str, "two");
+        EXPECT_EQ(static_cast<my_enum0>(val), my_enum0::should_be_renamed);
     }
 
     {
@@ -457,6 +544,32 @@ TEST(Reflection, Enum)
         cstring_ref str = ti->GetEnumValueByIndex(0, &val);
         EXPECT_EQ(str, "scoped_zero");
         EXPECT_EQ(static_cast<my_enum0>(val), my_scoped_enum0::scoped_zero);
+    }
+}
+
+TEST(Reflection, EnumAllEnumerators)
+{
+    using namespace asbind20;
+    auto engine = make_script_engine();
+    asbind_test::setup_message_callback(engine);
+
+    enum_<enum_with_skipper>(engine, "enum_with_skipper")
+        .register_all_values();
+
+    {
+        auto ti = engine->GetTypeInfoByName("enum_with_skipper");
+        ASSERT_THAT(ti, ::testing::NotNull());
+        EXPECT_EQ(ti->GetEnumValueCount(), 2)
+            << "one value should be skipped";
+
+        compat::script_enum_value_type val;
+        cstring_ref str = ti->GetEnumValueByIndex(0, &val);
+        EXPECT_EQ(str, "neg_val");
+        EXPECT_EQ(static_cast<enum_with_skipper>(val), enum_with_skipper::neg_val);
+
+        str = ti->GetEnumValueByIndex(1, &val);
+        EXPECT_EQ(str, "val");
+        EXPECT_EQ(static_cast<enum_with_skipper>(val), enum_with_skipper::val);
     }
 }
 
@@ -520,6 +633,95 @@ TEST(Reflection, Namespace)
         ASBIND_TEST_EXPECT_INVOKE_RESULT(result);
         EXPECT_EQ(result.value(), 1013);
     }
+}
+
+namespace
+{
+struct all_mems_val_class
+{
+    int foo() const
+    {
+        return 1013;
+    }
+
+    void bar(int v)
+    {
+        EXPECT_EQ(v, value);
+    }
+
+    explicit all_mems_val_class(int val)
+        : value(val) {}
+
+    constexpr all_mems_val_class() noexcept = default;
+    constexpr all_mems_val_class(all_mems_val_class&&) noexcept = default;
+    constexpr all_mems_val_class(const all_mems_val_class&) noexcept = default;
+
+    all_mems_val_class& operator=(all_mems_val_class&&) noexcept = default;
+    all_mems_val_class& operator=(const all_mems_val_class&) noexcept = default;
+
+    int value = 42;
+};
+
+void check_registered_all_mems_val_class(asbind20::engine_reference engine)
+{
+    using namespace  asbind20;
+
+    auto* m = create_module(engine, "all_mems_val_class");
+    ASSERT_THAT(m, ::testing::NotNull());
+    m->AddScriptSection(
+        "all_mems_val_class",
+        "int run0()\n"
+        "{\n"
+        "    all_mems_val_class v;\n"
+        "    v.bar(42);\n"
+        "    return v.foo();\n"
+        "}\n"
+        "int run1()\n"
+        "{\n"
+        "    all_mems_val_class v(val: 7);\n"
+        "    v.bar(7);\n"
+        "    return v.foo();\n"
+        "}"
+    );
+    ASSERT_GE(m->Build(), 0);
+
+    {
+        auto* f = m->GetFunctionByName("run0");
+        ASSERT_THAT(f, ::testing::NotNull());
+
+        request_context ctx(engine);
+        auto result = script_invoke<int>(ctx, f);
+        ASBIND_TEST_EXPECT_INVOKE_RESULT(result);
+        EXPECT_EQ(result.value(), 1013);
+    }
+}
+} // namespace
+
+TEST(Reflection, ClassRegisterAllMethods)
+{
+    using namespace asbind20;
+    auto engine = make_script_engine();
+    asbind_test::setup_message_callback(engine);
+
+    value_class<all_mems_val_class, true>(engine, "all_mems_val_class")
+        .default_constructor()
+        .constructor<int>("int val")
+        .destructor()
+        .register_all_methods();
+
+    check_registered_all_mems_val_class(*engine);
+}
+
+TEST(Reflection, ValueClassRegisterAllMembers)
+{
+    using namespace asbind20;
+    auto engine = make_script_engine();
+    asbind_test::setup_message_callback(engine);
+
+    value_class<all_mems_val_class, true>(engine, "all_mems_val_class")
+        .register_all_members();
+
+    check_registered_all_mems_val_class(*engine);
 }
 
 #endif
