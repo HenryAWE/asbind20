@@ -191,7 +191,7 @@ struct ctor_test
     ctor_test(float x, float y);
     ctor_test([[= asbind20::default_arg("42")]] std::uint8_t u8);
 };
-}
+} // namespace
 
 TEST(Reflection, SpecFuncSig)
 {
@@ -487,7 +487,7 @@ enum my_enum0 : int
 {
     zero = 0,
     one = 1,
-    should_be_renamed [[= asbind20::rename("two")]] = 2
+    should_be_renamed[[= asbind20::rename("two")]] = 2
 };
 
 enum my_scoped_enum0 : int
@@ -499,7 +499,7 @@ enum my_scoped_enum0 : int
 enum class enum_with_skipper
 {
     neg_val = -1,
-    skipped [[= asbind20::skip]] = 0,
+    skipped[[= asbind20::skip]] = 0,
     val = 1,
 };
 } // namespace
@@ -666,7 +666,7 @@ struct all_mems_val_class
 
 void check_registered_all_mems_val_class(asbind20::engine_reference engine)
 {
-    using namespace  asbind20;
+    using namespace asbind20;
 
     auto* m = create_module(engine, "all_mems_val_class");
     ASSERT_THAT(m, ::testing::NotNull());
