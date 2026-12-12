@@ -262,7 +262,7 @@ consteval auto reflect()
         return meta::enum_refl_proxy<Info>{};
     else if constexpr(std::meta::is_variable(Info))
         return meta::prop_refl_proxy<Info>{};
-    else if constexpr(std::meta::is_class_member(Info))
+    else if constexpr(std::meta::is_nonstatic_data_member(Info))
         return meta::prop_refl_proxy<Info>{};
     else
         static_assert(false);

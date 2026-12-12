@@ -4484,7 +4484,8 @@ public:
                 this->destructor();
             else if constexpr(is_function(i))
                 this->method(reflect<i>());
-            else if constexpr(is_class_member(i))
+            // Bit fields are not supported by AngelScript
+            else if constexpr(is_nonstatic_data_member(i) && !is_bit_field(i))
                 this->property(reflect<i>());
         }
 
