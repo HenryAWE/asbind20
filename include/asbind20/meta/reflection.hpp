@@ -13,6 +13,23 @@
 
 namespace asbind20::meta
 {
+template <std::meta::reflection_range Range>
+consteval std::meta::info tuple_of(Range&& r)
+{
+    return std::meta::substitute(^^std::tuple, std::forward<Range>(r));
+}
+
+consteval std::meta::info tuple_of_parameters(std::meta::info r)
+{
+    auto v =
+        std::meta::parameters_of(r) |
+        std::views::transform(
+            [](std::meta::info v)
+            { return std::meta::type_of(v); }
+        );
+    return tuple_of(v);
+}
+
 consteval bool is_generic_function_type(std::meta::info r);
 
 consteval bool is_ptrref_type(std::meta::info r);

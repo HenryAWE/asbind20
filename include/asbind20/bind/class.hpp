@@ -3812,6 +3812,71 @@ public:
         return *this;
     }
 
+#ifdef ASBIND20_HAS_LIB_REFLECTION
+
+private:
+    template <bool Generic, std::meta::info Constructor>
+    void register_refl_constructor(bool explicit_)
+    {
+        std::string_view param_decl = meta::script_parameter_list_declaration_of_with_calling_convention(
+            Constructor,
+            AS_NAMESPACE_QUALIFIER asCALL_THISCALL
+        );
+
+        using args_tuple = typename[:meta::tuple_of_parameters(Constructor):];
+
+        [&]<std::size_t... Is>(std::index_sequence<Is...>)
+        {
+            if constexpr(Generic)
+            {
+                this->register_constructor_generic<std::tuple_element_t<Is, args_tuple>...>(
+                    param_decl, explicit_
+                );
+            }
+            else
+            {
+                this->register_constructor_native<std::tuple_element_t<Is, args_tuple>...>(
+                    param_decl, explicit_
+                );
+            }
+        }(std::make_index_sequence<std::tuple_size_v<args_tuple>>());
+    }
+
+public:
+    template <std::meta::info Constructor>
+    requires(std::meta::is_constructor(Constructor))
+    basic_value_class& constructor(
+        use_generic_t,
+        meta::function_refl_proxy<Constructor>
+    )
+    {
+        this->register_refl_constructor<true, Constructor>(
+            std::meta::is_explicit(Constructor)
+        );
+        return *this;
+    }
+
+    template <std::meta::info Constructor>
+    requires(std::meta::is_constructor(Constructor))
+    basic_value_class& constructor(
+        meta::function_refl_proxy<Constructor>
+    )
+    {
+        if constexpr(ForceGeneric)
+        {
+            this->constructor(use_generic, meta::function_refl_proxy<Constructor>{});
+        }
+        else
+        {
+            this->register_refl_constructor<false, Constructor>(
+                std::meta::is_explicit(Constructor)
+            );
+        }
+        return *this;
+    }
+
+#endif
+
 private:
     static constexpr const char* decl_default_ctor()
     {
@@ -4412,7 +4477,7 @@ public:
                     this->copy_constructor();
                 else
                 {
-                    // TODO: Implement this
+                    this->constructor(reflect<i>());
                 }
             }
             else if constexpr(is_destructor(i))

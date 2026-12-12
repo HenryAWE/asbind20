@@ -646,8 +646,20 @@ struct all_mems_val_class
 
     void bar(int v)
     {
-        EXPECT_EQ(v, 42);
+        EXPECT_EQ(v, value);
     }
+
+    explicit all_mems_val_class(int val)
+        : value(val) {}
+
+    constexpr all_mems_val_class() noexcept = default;
+    constexpr all_mems_val_class(all_mems_val_class&&) noexcept = default;
+    constexpr all_mems_val_class(const all_mems_val_class&) noexcept = default;
+
+    all_mems_val_class& operator=(all_mems_val_class&&) noexcept = default;
+    all_mems_val_class& operator=(const all_mems_val_class&) noexcept = default;
+
+    int value = 42;
 };
 
 void check_registered_all_mems_val_class(asbind20::engine_reference engine)
@@ -662,6 +674,12 @@ void check_registered_all_mems_val_class(asbind20::engine_reference engine)
         "{\n"
         "    all_mems_val_class v;\n"
         "    v.bar(42);\n"
+        "    return v.foo();\n"
+        "}\n"
+        "int run1()\n"
+        "{\n"
+        "    all_mems_val_class v(val: 7);\n"
+        "    v.bar(7);\n"
         "    return v.foo();\n"
         "}"
     );
@@ -687,6 +705,7 @@ TEST(Reflection, ClassRegisterAllMethods)
 
     value_class<all_mems_val_class, true>(engine, "all_mems_val_class")
         .default_constructor()
+        .constructor<int>("int val")
         .destructor()
         .register_all_methods();
 
