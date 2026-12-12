@@ -51,16 +51,25 @@ consteval std::vector<std::meta::info> registrable_members_of(
     std::meta::access_context ctx = std::meta::access_context::current()
 )
 {
+    static constexpr auto basic_filter = [](std::meta::info v) -> bool
+    {
+        bool filtered = is_skipped(v);
+        filtered |= std::meta::is_deleted(v);
+
+        // std::views::filter will keep elements that predicator returns true
+        return !filtered;
+    };
+
     if(is_enum_type(r))
     {
         return std::meta::enumerators_of(r) |
-               std::views::filter(std::not_fn(&is_skipped)) |
+               std::views::filter(basic_filter) |
                std::ranges::to<std::vector>();
     }
 
     std::vector base =
         std::meta::members_of(r, ctx) |
-        std::views::filter(std::not_fn(&is_skipped)) |
+        std::views::filter(basic_filter) |
         std::ranges::to<std::vector>();
     if(is_class_type(r))
     {

@@ -660,6 +660,8 @@ struct all_mems_val_class
     all_mems_val_class& operator=(const all_mems_val_class&) noexcept = default;
 
     int value = 42;
+
+    void deleted() = delete;
 };
 
 void check_registered_all_mems_val_class(asbind20::engine_reference engine)
