@@ -204,6 +204,17 @@ public:
         return *this;
     }
 
+    enum_& register_all_values()
+    {
+        template for(
+            constexpr std::meta::info i :
+            std::define_static_array(meta::registrable_members_of(^^Enum)))
+        {
+            this->value(reflect<i>());
+        }
+        return *this;
+    }
+
 #endif
 
     [[nodiscard]]

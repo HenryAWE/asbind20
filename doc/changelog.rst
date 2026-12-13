@@ -14,6 +14,8 @@ Update
 - ``namespace asbind20::compat`` changed to ``namespace asbind20::inline compat``.
 - Tools for easily printing script enum names.
 
+- Update the experimental support on C++26 static reflection.
+
 Bug fix
 ~~~~~~~
 
