@@ -4463,7 +4463,7 @@ public:
 
 #ifdef ASBIND20_HAS_LIB_REFLECTION
 
-    basic_value_class register_all_members()
+    basic_value_class& register_all_members()
     {
         template for(
             constexpr std::meta::info i :
