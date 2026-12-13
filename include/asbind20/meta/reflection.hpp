@@ -14,21 +14,9 @@
 namespace asbind20::meta
 {
 template <std::meta::reflection_range Range>
-consteval std::meta::info tuple_of(Range&& r)
-{
-    return std::meta::substitute(^^std::tuple, std::forward<Range>(r));
-}
+consteval std::meta::info tuple_of(Range&& r);
 
-consteval std::meta::info tuple_of_parameters(std::meta::info r)
-{
-    auto v =
-        std::meta::parameters_of(r) |
-        std::views::transform(
-            [](std::meta::info v)
-            { return std::meta::type_of(v); }
-        );
-    return tuple_of(v);
-}
+consteval std::meta::info tuple_of_parameters(std::meta::info r);
 
 consteval bool is_generic_function_type(std::meta::info r);
 
@@ -38,10 +26,7 @@ consteval std::meta::info remove_ptrref(std::meta::info r);
 
 consteval bool has_annotation_with_type(std::meta::info r, std::meta::info ann);
 
-consteval bool is_skipped(std::meta::info r)
-{
-    return has_annotation_with_type(r, ^^annotations::skip_t);
-}
+consteval bool is_skipped(std::meta::info r);
 
 template <typename T>
 consteval std::optional<T> extract_last_annotation(std::meta::info r);
@@ -49,62 +34,12 @@ consteval std::optional<T> extract_last_annotation(std::meta::info r);
 consteval std::vector<std::meta::info> registrable_members_of(
     std::meta::info r,
     std::meta::access_context ctx = std::meta::access_context::current()
-)
-{
-    static constexpr auto basic_filter = [](std::meta::info v) -> bool
-    {
-        bool filtered = is_skipped(v);
-        filtered |= std::meta::is_deleted(v);
-
-        // std::views::filter will keep elements that predicator returns true
-        return !filtered;
-    };
-
-    if(is_enum_type(r))
-    {
-        return std::meta::enumerators_of(r) |
-               std::views::filter(basic_filter) |
-               std::ranges::to<std::vector>();
-    }
-
-    std::vector base =
-        std::meta::members_of(r, ctx) |
-        std::views::filter(basic_filter) |
-        std::ranges::to<std::vector>();
-    if(is_class_type(r))
-    {
-        return base |
-               std::views::filter(
-                   [](std::meta::info v) -> bool
-                   {
-                       bool skip_this = is_static_member(v);
-                       skip_this |= is_move_constructor(v) || is_move_assignment(v);
-                       return !skip_this;
-                   }
-               ) |
-               std::ranges::to<std::vector>();
-    }
-
-    throw std::meta::exception("invalid reflection", r);
-}
+);
 
 consteval std::vector<std::meta::info> registrable_methods_of(
     std::meta::info r,
     std::meta::access_context ctx = std::meta::access_context::current()
-)
-{
-    auto base = registrable_members_of(r, ctx);
-    return base |
-           std::views::filter(
-               [](std::meta::info v) -> bool
-               {
-                   bool skip_this = !is_function(v);
-                   skip_this |= is_constructor(v) || is_destructor(v);
-                   return !skip_this;
-               }
-           ) |
-           std::ranges::to<std::vector>();
-}
+);
 
 consteval std::string_view script_integral_name_of(std::meta::info r);
 
