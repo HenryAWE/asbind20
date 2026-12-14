@@ -1294,6 +1294,96 @@ module_pointer create_module(
 {
     return create_module(engine.get(), module_name, overwrite);
 }
+
+#ifdef ASBIND20_HAS_GET_MESSAGE_CALLBACK
+
+class message_callback_guard
+{
+public:
+    message_callback_guard() = delete;
+    message_callback_guard(const message_callback_guard&) = delete;
+
+    message_callback_guard& operator=(const message_callback_guard&) = delete;
+
+    explicit message_callback_guard(engine_pointer engine)
+        : m_engine(engine)
+    {
+        if(!m_engine) [[unlikely]]
+            return;
+        save_current(*m_engine);
+    }
+
+    explicit message_callback_guard(engine_reference engine)
+        : message_callback_guard(std::addressof(engine))
+    {}
+
+    template <script_engine_pointer_like Engine>
+    explicit message_callback_guard(const Engine& engine)
+        : message_callback_guard(engine.get())
+    {}
+
+    ~message_callback_guard() noexcept(false)
+    {
+        if(!m_engine) [[unlikely]]
+            return;
+        if(!m_saved)
+            return;
+
+        recover(*m_engine);
+    }
+
+    [[nodiscard]]
+    engine_pointer get_engine() const noexcept
+    {
+        return m_engine;
+    }
+
+    void release() noexcept
+    {
+        m_saved = false;
+    }
+
+private:
+    engine_pointer m_engine;
+    void* m_user = nullptr;
+    internal_func_type m_old{};
+    AS_NAMESPACE_QUALIFIER asECallConvTypes m_conv{};
+    bool m_saved = false;
+    bool m_as_default = false;
+
+    void save_current(engine_reference engine)
+    {
+        internal_func_type func{};
+        void* obj = nullptr;
+        AS_NAMESPACE_QUALIFIER asDWORD conv = 0;
+        int r = engine.GetMessageCallback(&func, &obj, &conv);
+
+        if(r == AS_NAMESPACE_QUALIFIER asNO_FUNCTION)
+        {
+            m_as_default = true;
+            m_saved = true;
+            return;
+        }
+        if(r < 0) [[unlikely]]
+            return;
+
+        m_old = func;
+        m_user = obj;
+        m_conv = static_cast<AS_NAMESPACE_QUALIFIER asECallConvTypes>(conv);
+        m_saved = true;
+    }
+
+    void recover(engine_reference engine) const
+    {
+        [[maybe_unused]]
+        int r = m_as_default ?
+                    engine.ClearMessageCallback() :
+                    engine.SetMessageCallback(m_old, m_user, m_conv);
+        ASBIND20_ASSERT(r >= 0);
+    }
+};
+
+#endif
 } // namespace asbind20
 
 #endif

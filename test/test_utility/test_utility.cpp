@@ -236,6 +236,74 @@ TEST(Utility, ScriptFlags)
     script_flags_test_helper<float[2]>();
 }
 
+#ifdef ASBIND20_HAS_GET_MESSAGE_CALLBACK
+
+TEST(Utility, MessageCallbackGuard)
+{
+    auto engine = asbind20::make_script_engine();
+    auto msg_helper = [&engine](const char* msg)
+    {
+        engine->WriteMessage(
+            "", 0, 0, AS_NAMESPACE_QUALIFIER asMSGTYPE_ERROR, msg
+        );
+    };
+
+    std::string buffer;
+    auto callback = +[](const AS_NAMESPACE_QUALIFIER asSMessageInfo& msg, std::string* buffer)
+    {
+        ASSERT_THAT(buffer, ::testing::NotNull());
+        buffer->append(msg.message);
+        *buffer += '\n';
+    };
+
+    asbind20::set_message_callback(engine, callback, &buffer);
+    msg_helper("first");
+    EXPECT_EQ(buffer, "first\n");
+
+    {
+        bool flag = false;
+        asbind20::message_callback_guard _(engine);
+        asbind20::set_message_callback(
+            engine,
+            +[](const AS_NAMESPACE_QUALIFIER asSMessageInfo& msg, bool* flag)
+            {
+                EXPECT_STREQ(msg.message, "bad message");
+                *flag = true;
+            },
+            &flag
+        );
+        msg_helper("bad message");
+        EXPECT_TRUE(flag);
+    }
+
+    msg_helper("restored");
+    EXPECT_EQ(buffer, "first\nrestored\n");
+
+    engine->ClearMessageCallback();
+    msg_helper("skipped");
+
+    int sentinel_calls = 0;
+    {
+        asbind20::message_callback_guard _(*engine);
+        asbind20::set_message_callback(
+            engine,
+            +[](const AS_NAMESPACE_QUALIFIER asSMessageInfo&, int* count)
+            {
+                ++*count;
+            },
+            &sentinel_calls
+        );
+        msg_helper("temporary");
+        EXPECT_EQ(sentinel_calls, 1);
+    }
+
+    msg_helper("skipped");
+    EXPECT_EQ(sentinel_calls, 1);
+    EXPECT_EQ(buffer, "first\nrestored\n");
+}
+
+#endif
+
 static void output_info(std::ostream& os)
 {
     if(asbind20::has_max_portability())

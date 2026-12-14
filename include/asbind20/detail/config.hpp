@@ -59,6 +59,8 @@
 // AngelScript 2.38+ supports retrieving string factory from engine
 // via asIScriptEngine::GetStringFactory
 #    define ASBIND20_HAS_GET_STRING_FACTORY
+// asIScriptEngine::GetMessageCallback
+#    define ASBIND20_HAS_GET_MESSAGE_CALLBACK
 // `foreach` loop in script
 #    define ASBIND20_HAS_AS_FOREACH
 // Getting function declaration location
