@@ -11,13 +11,81 @@ using sv_type = asbind20::container::small_vector<
     asbind20::container::typeinfo_identity,
     4 * sizeof(void*),
     std::allocator<void>>;
+
+// Minimal GC-enabled native object whose `enum_refs` callback enumerates the
+// references stored in an `sv_type`. This drives `sv_type::enum_refs()` from
+// within a real AngelScript GC cycle.
+class sv_gc_enum_holder
+{
+public:
+    using counter_type = AS_NAMESPACE_QUALIFIER asUINT;
+
+    explicit sv_gc_enum_holder(sv_type* target)
+        : m_target(target)
+    {
+    }
+
+    void addref()
+    {
+        ++m_use_count;
+    }
+
+    void release()
+    {
+        ASSERT_NE(m_use_count, 0);
+        --m_use_count;
+        if(m_use_count == 0)
+            delete this;
+    }
+
+    int get_refcount() const
+    {
+        return static_cast<int>(m_use_count);
+    }
+
+    void set_gc_flag() {}
+
+    bool get_gc_flag() const
+    {
+        return true;
+    }
+
+    void enum_refs(asbind20::engine_pointer)
+    {
+        ++enum_calls;
+        if(m_target)
+            m_target->enum_refs();
+    }
+
+    void release_refs(asbind20::engine_pointer) {}
+
+    int enum_calls = 0;
+
+private:
+    sv_type* m_target = nullptr;
+    counter_type m_use_count = 1;
+};
+
+void register_sv_gc_enum_holder(asbind20::engine_pointer engine)
+{
+    using namespace asbind20;
+
+    ref_class<sv_gc_enum_holder, true> c(
+        engine, "sv_gc_enum_holder", AS_NAMESPACE_QUALIFIER asOBJ_GC
+    );
+    c
+        .addref(fp<&sv_gc_enum_holder::addref>)
+        .release(fp<&sv_gc_enum_holder::release>)
+        .get_refcount(fp<&sv_gc_enum_holder::get_refcount>)
+        .set_gc_flag(fp<&sv_gc_enum_holder::set_gc_flag>)
+        .get_gc_flag(fp<&sv_gc_enum_holder::get_gc_flag>)
+        .enum_refs(fp<&sv_gc_enum_holder::enum_refs>)
+        .release_refs(fp<&sv_gc_enum_holder::release_refs>);
+}
 } // namespace
 
 TEST(SmallVector, RefHandleAsElement)
 {
-    // TODO: Why are we triggering AS assertion in this case?
-    ASBIND_TEST_SKIP_IF_SCRIPT_DEBUG();
-
     using namespace asbind20;
     using test_container::sv_ref_foo;
 
@@ -75,8 +143,6 @@ TEST(SmallVector, RefHandleAsElement)
         v.erase(v.begin() + 1);
         ASSERT_EQ(v.size(), 2);
         EXPECT_EQ(sv_ref_foo::live_count, baseline + 2);
-
-        v.enum_refs(); // Should be no-op
 
         v.clear();
         EXPECT_EQ(sv_ref_foo::live_count, baseline);
@@ -350,4 +416,61 @@ TEST(SmallVector, RefHandlePushBackNFromItselfReallocating)
     }
     EXPECT_EQ(sv_ref_foo::live_count, baseline)
         << "Destructor should release the remaining elements";
+}
+
+// `enum_refs()` invokes `engine->GCEnumCallback()`, which is only legal while
+// the engine is processing a GC cycle. Drive it through `GarbageCollect()` with
+// a GC-enabled object that forwards its enumeration to the container.
+TEST(SmallVector, RefHandleGCEnumRefs)
+{
+    using namespace asbind20;
+    using test_container::sv_ref_foo;
+
+    auto engine = make_script_engine();
+    asbind_test::setup_message_callback(engine);
+    test_container::register_sv_ref_foo(engine.get());
+    register_sv_gc_enum_holder(engine.get());
+
+    auto* holder_ti = engine->GetTypeInfoByName("sv_gc_enum_holder");
+    ASSERT_THAT(holder_ti, ::testing::NotNull());
+    int foo_handle_id = engine->GetTypeIdByDecl("sv_ref_foo@");
+    ASSERT_TRUE(is_objhandle(foo_handle_id));
+
+    const int baseline = sv_ref_foo::live_count;
+    {
+        sv_type v(engine, foo_handle_id);
+
+        // Leave one null handle to exercise the empty-slot branch.
+        v.resize(4);
+        for(std::size_t i : {std::size_t(0), std::size_t(2), std::size_t(3)})
+        {
+            sv_ref_foo* obj = new sv_ref_foo;
+            obj->data = static_cast<int>(i);
+            v.assign(i, &obj);
+            obj->release();
+        }
+        EXPECT_EQ(sv_ref_foo::live_count, baseline + 3);
+
+        auto* holder = new sv_gc_enum_holder(&v);
+        // The GC only inspects objects with a refcount greater than 1, so keep
+        // two host references to the holder.
+        holder->addref();
+        ASSERT_GE(
+            engine->NotifyGarbageCollectorOfNewObject(holder, holder_ti),
+            0
+        );
+
+        engine->GarbageCollect(AS_NAMESPACE_QUALIFIER asGC_FULL_CYCLE);
+
+        EXPECT_GT(holder->enum_calls, 0);
+        EXPECT_EQ(sv_ref_foo::live_count, baseline + 3);
+
+        holder->release();
+        holder->release();
+        EXPECT_EQ(sv_ref_foo::live_count, baseline + 3);
+
+        v.clear();
+        EXPECT_EQ(sv_ref_foo::live_count, baseline);
+    }
+    EXPECT_EQ(sv_ref_foo::live_count, baseline);
 }
