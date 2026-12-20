@@ -56,8 +56,7 @@ namespace detail
     struct script_result_policy_helper;
 
     template <>
-    struct script_result_policy_helper<
-        script_result_policy::nonnegative>
+    struct script_result_policy_helper<script_result_policy::nonnegative>
     {
         using error_type = int;
 
@@ -79,8 +78,7 @@ namespace detail
     };
 
     template <>
-    struct script_result_policy_helper<
-        script_result_policy::return_code>
+    struct script_result_policy_helper<script_result_policy::return_code>
     {
         using error_type = AS_NAMESPACE_QUALIFIER asERetCodes;
 
@@ -102,12 +100,11 @@ namespace detail
     };
 
     template <>
-    struct script_result_policy_helper<
-        script_result_policy::context_state>
+    struct script_result_policy_helper<script_result_policy::context_state>
     {
         using error_type = AS_NAMESPACE_QUALIFIER asEContextState;
 
-        static bool has_value(error_type e) noexcept
+        static constexpr bool has_value(error_type e) noexcept
         {
             return e == AS_NAMESPACE_QUALIFIER asEXECUTION_FINISHED;
         }

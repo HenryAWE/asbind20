@@ -47,7 +47,7 @@ public:
 
     constexpr ~cstring_ref() = default;
 
-    cstring_ref& operator=(const cstring_ref&) noexcept = default;
+    constexpr cstring_ref& operator=(const cstring_ref&) noexcept = default;
 
     constexpr bool operator==(const cstring_ref& rhs) const noexcept
     {
@@ -84,7 +84,7 @@ public:
         return lhs == std::string_view(rhs);
     }
 
-    explicit operator bool() const noexcept
+    constexpr explicit operator bool() const noexcept
     {
         return m_cstr != nullptr;
     }
@@ -163,13 +163,15 @@ public:
     {
         friend cstring_ref;
 
-        explicit op_addr_proxy(cstring_ref& dst)
+        explicit constexpr op_addr_proxy(cstring_ref& dst) noexcept
             : m_dst(dst) {}
 
     public:
         op_addr_proxy(const op_addr_proxy&) noexcept = delete;
 
-        operator const char**() const noexcept
+        op_addr_proxy& operator=(const op_addr_proxy&) = delete;
+
+        constexpr operator const char**() const noexcept
         {
             return &m_dst.m_cstr;
         }
@@ -178,7 +180,7 @@ public:
         cstring_ref& m_dst;
     };
 
-    op_addr_proxy operator&() noexcept
+    constexpr op_addr_proxy operator&() noexcept
     {
         return op_addr_proxy{*this};
     }
