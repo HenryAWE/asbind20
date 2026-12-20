@@ -16,6 +16,8 @@ Update
 
 - Update the experimental support on C++26 static reflection.
 
+- Minor enhancements on ``constexpr``.
+
 Bug fix
 ~~~~~~~
 
