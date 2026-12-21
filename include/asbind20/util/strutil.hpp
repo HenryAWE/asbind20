@@ -167,9 +167,9 @@ public:
             : m_dst(dst) {}
 
     public:
-        op_addr_proxy(const op_addr_proxy&) noexcept = delete;
+        constexpr op_addr_proxy(const op_addr_proxy&) noexcept = delete;
 
-        op_addr_proxy& operator=(const op_addr_proxy&) = delete;
+        constexpr op_addr_proxy& operator=(const op_addr_proxy&) = delete;
 
         constexpr operator const char**() const noexcept
         {
@@ -315,13 +315,13 @@ namespace util
     namespace detail
     {
         template <typename Fn, typename Tuple>
-        decltype(auto) with_cstr_impl(Fn&& fn, Tuple&& tp)
+        constexpr decltype(auto) with_cstr_impl(Fn&& fn, Tuple&& tp)
         {
             return std::apply(std::forward<Fn>(fn), std::forward<Tuple>(tp));
         }
 
         template <typename Fn, typename Tuple, typename Arg, typename... Args>
-        decltype(auto) with_cstr_impl(Fn&& fn, Tuple&& tp, Arg&& arg, Args&&... args)
+        constexpr decltype(auto) with_cstr_impl(Fn&& fn, Tuple&& tp, Arg&& arg, Args&&... args)
         {
             using arg_type = std::remove_cvref_t<Arg>;
 
@@ -398,7 +398,7 @@ namespace util
      */
     template <typename Fn, typename... Args>
     [[nodiscard]]
-    decltype(auto) with_cstr(Fn&& fn, Args&&... args)
+    constexpr decltype(auto) with_cstr(Fn&& fn, Args&&... args)
     {
         return detail::with_cstr_impl(
             std::forward<Fn>(fn),
@@ -445,7 +445,7 @@ template <>
 struct std::formatter<asbind20::cstring_ref> : std::formatter<std::string_view>
 {
     template <typename FormatContext>
-    auto format(asbind20::cstring_ref str, FormatContext& ctx) const
+    constexpr auto format(asbind20::cstring_ref str, FormatContext& ctx) const
     {
         using my_base = std::formatter<std::string_view>;
         return my_base::format(static_cast<std::string_view>(str), ctx);
@@ -456,7 +456,7 @@ template <std::size_t Size>
 struct std::formatter<asbind20::util::fixed_string<Size>> : std::formatter<std::string_view>
 {
     template <typename FormatContext>
-    auto format(const asbind20::util::fixed_string<Size>& str, FormatContext& ctx) const
+    constexpr auto format(const asbind20::util::fixed_string<Size>& str, FormatContext& ctx) const
     {
         using my_base = std::formatter<std::string_view>;
         return my_base::format(str.view(), ctx);
@@ -469,7 +469,7 @@ template <>
 struct fmt::formatter<asbind20::cstring_ref> : fmt::formatter<std::string_view>
 {
     template <typename FormatContext>
-    auto format(asbind20::cstring_ref str, FormatContext& ctx) const
+    constexpr auto format(asbind20::cstring_ref str, FormatContext& ctx) const
     {
         using my_base = fmt::formatter<std::string_view>;
         return my_base::format(static_cast<std::string_view>(str), ctx);
@@ -480,7 +480,7 @@ template <std::size_t Size>
 struct fmt::formatter<asbind20::util::fixed_string<Size>> : fmt::formatter<std::string_view>
 {
     template <typename FormatContext>
-    auto format(const asbind20::util::fixed_string<Size>& str, FormatContext& ctx) const
+    constexpr auto format(const asbind20::util::fixed_string<Size>& str, FormatContext& ctx) const
     {
         using my_base = fmt::formatter<std::string_view>;
         return my_base::format(str.view(), ctx);

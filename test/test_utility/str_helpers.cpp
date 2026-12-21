@@ -155,3 +155,27 @@ TEST(SetException, FormatException)
 }
 
 #endif
+
+namespace
+{
+constexpr bool with_cstr_constexpr_test()
+{
+    using namespace asbind20;
+    using namespace std::string_view_literals;
+
+    constexpr util::fixed_string hello = "hello";
+    constexpr std::string_view world = "world"sv;
+
+    return util::with_cstr(
+        [](const char* a, const char* b, int n)
+        {
+            return a[0] == 'h' && b[0] == 'w' && n == 2;
+        },
+        hello,
+        world,
+        2
+    );
+}
+
+static_assert(with_cstr_constexpr_test());
+} // namespace

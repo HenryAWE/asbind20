@@ -79,3 +79,70 @@ TEST(CompressedPair, Optimized)
     static_assert(!std::is_empty_v<compressed_pair<empty_1, empty_1>>);
     EXPECT_EQ(counter_1, 5);
 }
+
+namespace test_utility
+{
+namespace
+{
+    struct constexpr_empty_1
+    {};
+
+    struct constexpr_empty_2
+    {};
+} // namespace
+
+static constexpr bool constexpr_ordinary()
+{
+    using asbind20::util::compressed_pair;
+
+    compressed_pair<int, int> p{1, 2};
+    compressed_pair<int, int> q{3, 4};
+    p.swap(q);
+    if(p.first() != 3 || p.second() != 4 || get<0>(q) != 1 || get<1>(q) != 2)
+        return false;
+
+    auto& [first, second] = p;
+    first = 5;
+    second = 6;
+    if(p.first() != 5 || p.second() != 6)
+        return false;
+
+    compressed_pair<int, int> r(std::move(p));
+    return r.first() == 5 && r.second() == 6;
+}
+
+static constexpr bool constexpr_empty()
+{
+    using asbind20::util::compressed_pair;
+
+    compressed_pair<constexpr_empty_1, int> p{constexpr_empty_1{}, 1};
+    compressed_pair<int, constexpr_empty_2> q{2, constexpr_empty_2{}};
+    compressed_pair<constexpr_empty_1, constexpr_empty_2> r{};
+    compressed_pair<constexpr_empty_1, constexpr_empty_1> s{};
+
+    if(p.second() != 1 || q.first() != 2)
+        return false;
+    if(&get<0>(p) != &p || &get<1>(q) != &q)
+        return false;
+    static_assert(std::is_empty_v<decltype(r)>);
+    static_assert(!std::is_empty_v<decltype(s)>);
+    return true;
+}
+
+static constexpr bool constexpr_piecewise()
+{
+    using asbind20::util::compressed_pair;
+
+    compressed_pair<int, int> p(
+        std::piecewise_construct, std::forward_as_tuple(7), std::forward_as_tuple(8)
+    );
+    compressed_pair<constexpr_empty_1, int> q(
+        std::piecewise_construct, std::forward_as_tuple(), std::forward_as_tuple(9)
+    );
+    return p.first() == 7 && p.second() == 8 && q.second() == 9;
+}
+
+static_assert(constexpr_ordinary());
+static_assert(constexpr_empty());
+static_assert(constexpr_piecewise());
+} // namespace test_utility

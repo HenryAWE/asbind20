@@ -48,37 +48,37 @@ namespace detail
     class compressed_pair_impl;
 
 #define ASBIND20_DETAIL_COMPRESSED_PAIR_MEMBER_ORDINARY(name) \
-    name##_type& name() & noexcept                            \
+    constexpr name##_type& name() & noexcept                  \
     {                                                         \
         return m_##name;                                      \
     }                                                         \
-    const name##_type& name() const& noexcept                 \
+    constexpr const name##_type& name() const& noexcept       \
     {                                                         \
         return m_##name;                                      \
     }                                                         \
-    name##_type&& name() && noexcept                          \
+    constexpr name##_type&& name() && noexcept                \
     {                                                         \
         return std::move(m_##name);                           \
     }                                                         \
-    const name##_type&& name() const&& noexcept               \
+    constexpr const name##_type&& name() const&& noexcept     \
     {                                                         \
         return std::move(m_##name);                           \
     }
 
 #define ASBIND20_DETAIL_COMPRESSED_PAIR_MEMBER_COMPRESSED(name) \
-    name##_type& name() & noexcept                              \
+    constexpr name##_type& name() & noexcept                    \
     {                                                           \
         return *this;                                           \
     }                                                           \
-    const name##_type& name() const& noexcept                   \
+    constexpr const name##_type& name() const& noexcept         \
     {                                                           \
         return *this;                                           \
     }                                                           \
-    name##_type&& name() && noexcept                            \
+    constexpr name##_type&& name() && noexcept                  \
     {                                                           \
         return std::move(*this);                                \
     }                                                           \
-    const name##_type&& name() const&& noexcept                 \
+    constexpr const name##_type&& name() const&& noexcept       \
     {                                                           \
         return std::move(*this);                                \
     }
@@ -94,11 +94,11 @@ namespace detail
         ASBIND20_DETAIL_COMPRESSED_PAIR_MEMBER_ORDINARY(second);
 
     protected:
-        compressed_pair_impl() noexcept(std::is_nothrow_default_constructible_v<T1> && std::is_nothrow_default_constructible_v<T2>) = default;
-        compressed_pair_impl(const compressed_pair_impl&) noexcept(std::is_nothrow_copy_constructible_v<T1> && std::is_nothrow_copy_constructible_v<T2>) = default;
+        constexpr compressed_pair_impl() noexcept(std::is_nothrow_default_constructible_v<T1> && std::is_nothrow_default_constructible_v<T2>) = default;
+        constexpr compressed_pair_impl(const compressed_pair_impl&) noexcept(std::is_nothrow_copy_constructible_v<T1> && std::is_nothrow_copy_constructible_v<T2>) = default;
 
         template <typename Tuple1, typename Tuple2, std::size_t... Indices1, std::size_t... Indices2>
-        compressed_pair_impl(
+        constexpr compressed_pair_impl(
             Tuple1&& tuple1,
             Tuple2&& tuple2,
             std::index_sequence<Indices1...>,
@@ -124,11 +124,11 @@ namespace detail
         ASBIND20_DETAIL_COMPRESSED_PAIR_MEMBER_ORDINARY(second);
 
     protected:
-        compressed_pair_impl() noexcept(std::is_nothrow_default_constructible_v<T1> && std::is_nothrow_default_constructible_v<T2>) = default;
-        compressed_pair_impl(const compressed_pair_impl&) noexcept(std::is_nothrow_copy_constructible_v<T1> && std::is_nothrow_copy_constructible_v<T2>) = default;
+        constexpr compressed_pair_impl() noexcept(std::is_nothrow_default_constructible_v<T1> && std::is_nothrow_default_constructible_v<T2>) = default;
+        constexpr compressed_pair_impl(const compressed_pair_impl&) noexcept(std::is_nothrow_copy_constructible_v<T1> && std::is_nothrow_copy_constructible_v<T2>) = default;
 
         template <typename Tuple1, typename Tuple2, std::size_t... Indices1, std::size_t... Indices2>
-        compressed_pair_impl(
+        constexpr compressed_pair_impl(
             Tuple1&& tuple1,
             Tuple2&& tuple2,
             std::index_sequence<Indices1...>,
@@ -153,11 +153,11 @@ namespace detail
         ASBIND20_DETAIL_COMPRESSED_PAIR_MEMBER_COMPRESSED(second);
 
     protected:
-        compressed_pair_impl() noexcept(std::is_nothrow_default_constructible_v<T1> && std::is_nothrow_default_constructible_v<T2>) = default;
-        compressed_pair_impl(const compressed_pair_impl&) noexcept(std::is_nothrow_copy_constructible_v<T1> && std::is_nothrow_copy_constructible_v<T2>) = default;
+        constexpr compressed_pair_impl() noexcept(std::is_nothrow_default_constructible_v<T1> && std::is_nothrow_default_constructible_v<T2>) = default;
+        constexpr compressed_pair_impl(const compressed_pair_impl&) noexcept(std::is_nothrow_copy_constructible_v<T1> && std::is_nothrow_copy_constructible_v<T2>) = default;
 
         template <typename Tuple1, typename Tuple2, std::size_t... Indices1, std::size_t... Indices2>
-        compressed_pair_impl(
+        constexpr compressed_pair_impl(
             Tuple1&& tuple1,
             Tuple2&& tuple2,
             std::index_sequence<Indices1...>,
@@ -182,11 +182,11 @@ namespace detail
         ASBIND20_DETAIL_COMPRESSED_PAIR_MEMBER_COMPRESSED(second);
 
     protected:
-        compressed_pair_impl() noexcept(std::is_nothrow_default_constructible_v<T1> && std::is_nothrow_default_constructible_v<T2>) = default;
-        compressed_pair_impl(const compressed_pair_impl&) noexcept(std::is_nothrow_copy_constructible_v<T1> && std::is_nothrow_copy_constructible_v<T2>) = default;
+        constexpr compressed_pair_impl() noexcept(std::is_nothrow_default_constructible_v<T1> && std::is_nothrow_default_constructible_v<T2>) = default;
+        constexpr compressed_pair_impl(const compressed_pair_impl&) noexcept(std::is_nothrow_copy_constructible_v<T1> && std::is_nothrow_copy_constructible_v<T2>) = default;
 
         template <typename Tuple1, typename Tuple2, std::size_t... Indices1, std::size_t... Indices2>
-        compressed_pair_impl(
+        constexpr compressed_pair_impl(
             Tuple1&& tuple1,
             Tuple2&& tuple2,
             std::index_sequence<Indices1...>,
@@ -225,14 +225,14 @@ public:
     requires(Idx < 2)
     using element_type = std::conditional_t<Idx == 0, T1, T2>;
 
-    compressed_pair() = default;
+    constexpr compressed_pair() = default;
 
-    compressed_pair(const compressed_pair&) = default;
+    constexpr compressed_pair(const compressed_pair&) = default;
 
-    compressed_pair(compressed_pair&&) noexcept(std::is_nothrow_move_constructible_v<T1> && std::is_nothrow_move_constructible_v<T2>) = default;
+    constexpr compressed_pair(compressed_pair&&) noexcept(std::is_nothrow_move_constructible_v<T1> && std::is_nothrow_move_constructible_v<T2>) = default;
 
     template <typename Tuple1, typename Tuple2>
-    compressed_pair(std::piecewise_construct_t, Tuple1&& tuple1, Tuple2&& tuple2)
+    constexpr compressed_pair(std::piecewise_construct_t, Tuple1&& tuple1, Tuple2&& tuple2)
         : my_base(
               std::forward<Tuple1>(tuple1),
               std::forward<Tuple2>(tuple2),
@@ -243,14 +243,14 @@ public:
           )
     {}
 
-    compressed_pair(const T1& t1, const T2& t2)
+    constexpr compressed_pair(const T1& t1, const T2& t2)
         : compressed_pair(std::piecewise_construct, std::make_tuple(t1), std::make_tuple(t2)) {}
 
-    compressed_pair(T1&& t1, T2&& t2) noexcept(std::is_nothrow_move_constructible_v<T1> && std::is_nothrow_move_constructible_v<T2>)
+    constexpr compressed_pair(T1&& t1, T2&& t2) noexcept(std::is_nothrow_move_constructible_v<T1> && std::is_nothrow_move_constructible_v<T2>)
         : compressed_pair(std::piecewise_construct, std::make_tuple(std::move(t1)), std::make_tuple(std::move(t2))) {}
 
     template <std::size_t Idx>
-    friend element_type<Idx>& get(compressed_pair& cp) noexcept
+    friend constexpr element_type<Idx>& get(compressed_pair& cp) noexcept
     {
         if constexpr(Idx == 0)
             return cp.first();
@@ -259,7 +259,7 @@ public:
     }
 
     template <std::size_t Idx>
-    friend const element_type<Idx>& get(const compressed_pair& cp) noexcept
+    friend constexpr const element_type<Idx>& get(const compressed_pair& cp) noexcept
     {
         if constexpr(Idx == 0)
             return cp.first();
@@ -268,7 +268,7 @@ public:
     }
 
     template <std::size_t Idx>
-    friend element_type<Idx>&& get(compressed_pair&& cp) noexcept
+    friend constexpr element_type<Idx>&& get(compressed_pair&& cp) noexcept
     {
         if constexpr(Idx == 0)
             return std::move(cp).first();
@@ -277,7 +277,7 @@ public:
     }
 
     template <std::size_t Idx>
-    friend const element_type<Idx>&& get(const compressed_pair&& cp) noexcept
+    friend constexpr const element_type<Idx>&& get(const compressed_pair&& cp) noexcept
     {
         if constexpr(Idx == 0)
             return std::move(cp).first();
@@ -285,7 +285,7 @@ public:
             return std::move(cp).second();
     }
 
-    void swap(compressed_pair& other) noexcept(std::is_nothrow_swappable_v<T1> && std::is_nothrow_swappable_v<T2>)
+    constexpr void swap(compressed_pair& other) noexcept(std::is_nothrow_swappable_v<T1> && std::is_nothrow_swappable_v<T2>)
     {
         using std::swap;
 
