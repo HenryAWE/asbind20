@@ -4,8 +4,8 @@
  * @brief Wrapper generator for generic functions
  */
 
-#ifndef ASBIND20_DETAIL_GENFUNC_HPP
-#define ASBIND20_DETAIL_GENFUNC_HPP
+#ifndef ASBIND20_BIND_GENFUNC_HPP
+#define ASBIND20_BIND_GENFUNC_HPP
 
 #pragma once
 

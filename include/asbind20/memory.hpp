@@ -9,8 +9,8 @@
 
 #pragma once
 
-#include <cassert>
 #include <cstddef>
+#include <cstring>
 #include <ostream>
 #include <utility>
 #include <type_traits>

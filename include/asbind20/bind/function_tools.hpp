@@ -1,5 +1,5 @@
-#ifndef ASBIND20_FUNCTION_TOOLS_HPP
-#define ASBIND20_FUNCTION_TOOLS_HPP
+#ifndef ASBIND20_BIND_FUNCTION_TOOLS_HPP
+#define ASBIND20_BIND_FUNCTION_TOOLS_HPP
 
 #include <functional>
 #include "genfunc.hpp"
