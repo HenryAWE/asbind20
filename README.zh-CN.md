@@ -197,22 +197,22 @@ asbind20::request_context ctx(engine);
 auto my_class = asbind20::instantiate_class(ctx, my_class_t);
 
 asIScriptFunction* set_val = my_class_t->GetMethodByDecl("void set_val(int)");
-asbind20::script_invoke<void>(ctx, my_class, set_val, 182375);
+asbind20::script_invoke<void>(ctx, my_class, set_val, 3);
 
 asIScriptFunction* get_val = my_class_t->GetMethodByDecl("int get_val() const");
 auto val = asbind20::script_invoke<int>(ctx, my_class, get_val);
 
-assert(val.value() == 182375);
+assert(val.value() == 3);
 
 asIScriptFunction* get_val_ref = my_class_t->GetMethodByDecl("int& get_val_ref()");
 auto val_ref = asbind20::script_invoke<int&>(ctx, my_class, get_val_ref);
 
-assert(val_ref.value() == 182375);
+assert(val_ref.value() == 3);
 
-*val_ref = 182376;
+*val_ref = 7;
 
 val = asbind20::script_invoke<int>(ctx, my_class, get_val);
-assert(val.value() == 182376);
+assert(val.value() == 7);
 ```
 
 ## 开源许可

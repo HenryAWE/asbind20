@@ -39,25 +39,25 @@ TEST(TestInvoke, ScriptClass)
         auto my_class = asbind20::instantiate_class(ctx, my_class_t);
 
         asbind20::function_pointer set_val = my_class_t->GetMethodByDecl("void set_val(int)");
-        asbind20::script_invoke<void>(ctx, my_class, set_val, 182375);
+        asbind20::script_invoke<void>(ctx, my_class, set_val, 3);
 
         asbind20::function_pointer get_val = my_class_t->GetMethodByDecl("int get_val() const");
         auto val = asbind20::script_invoke<int>(ctx, my_class, get_val);
 
         ASSERT_TRUE(result_has_value(val));
-        EXPECT_EQ(val.value(), 182375);
+        EXPECT_EQ(val.value(), 3);
 
         asbind20::function_pointer get_val_ref = my_class_t->GetMethodByDecl("int& get_val_ref()");
         auto val_ref = asbind20::script_invoke<int&>(ctx, my_class, get_val_ref);
 
         ASSERT_TRUE(result_has_value(val_ref));
-        EXPECT_EQ(val_ref.value(), 182375);
+        EXPECT_EQ(val_ref.value(), 3);
 
-        *val_ref = 182376;
+        *val_ref = 7;
 
         val = asbind20::script_invoke<int>(ctx, my_class, get_val);
         ASSERT_TRUE(result_has_value(val));
-        EXPECT_EQ(val.value(), 182376);
+        EXPECT_EQ(val.value(), 7);
 
         auto* err = my_class_t->GetMethodByDecl("int err()");
         ASSERT_THAT(err, ::testing::NotNull());
