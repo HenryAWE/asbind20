@@ -71,21 +71,6 @@ struct behaviour_traits<Beh>
         validator::by_addr<AS_NAMESPACE_QUALIFIER asIScriptEngine>>;
 };
 
-template <AS_NAMESPACE_QUALIFIER asEBehaviours Beh>
-struct beh_t
-{
-    using value_type = AS_NAMESPACE_QUALIFIER asEBehaviours;
-
-    [[nodiscard]]
-    constexpr static value_type get() noexcept
-    {
-        return Beh;
-    }
-};
-
-template <AS_NAMESPACE_QUALIFIER asEBehaviours Beh>
-constexpr inline beh_t<Beh> beh{};
-
 template <
     AS_NAMESPACE_QUALIFIER asEBehaviours Beh,
     typename Fn,

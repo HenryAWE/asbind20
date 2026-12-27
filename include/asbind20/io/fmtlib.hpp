@@ -16,26 +16,6 @@
 #include "../detail/config.hpp"
 #include "../detail/err_handler.hpp"
 
-namespace asbind20::io
-{
-namespace detail
-{
-    template <typename CharT, std::size_t SizeChar, std::size_t SizeWChar>
-    consteval decltype(auto) statically_widen(
-        const char (&str)[SizeChar], const wchar_t (&wstr)[SizeWChar]
-    )
-    {
-        if constexpr(std::same_as<CharT, wchar_t>)
-            return wstr;
-        else
-            return str;
-    }
-} // namespace detail
-
-#define ASBIND20_IO_STATICALLY_WIDEN(char_t, str) \
-    (::asbind20::io::detail::statically_widen<char_t>(str, L##str))
-} // namespace asbind20::io
-
 #if defined(ASBIND20_HAS_LIB_FORMAT) && !defined(ASBIND20_USE_FMTLIB)
 
 #    define ASBIND20_HAS_FORMAT_LIBRARY "<format>"
