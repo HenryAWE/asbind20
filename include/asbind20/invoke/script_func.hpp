@@ -89,59 +89,59 @@ public:
     using handle_type = function_pointer;
     using result_type = script_invoke_result<R>;
 
-    script_function_ref() noexcept
+    constexpr script_function_ref() noexcept
         : script_function_ref(nullptr) {}
 
-    script_function_ref(handle_type func) noexcept
+    constexpr script_function_ref(handle_type func) noexcept
         : m_func(func) {}
 
-    script_function_ref(function_reference func) noexcept
+    constexpr script_function_ref(function_reference func) noexcept
         : m_func(std::addressof(func)) {}
 
-    void reset(std::nullptr_t = nullptr) noexcept
+    constexpr void reset(std::nullptr_t = nullptr) noexcept
     {
         m_func = nullptr;
     }
 
-    void reset(handle_type func) noexcept
+    constexpr void reset(handle_type func) noexcept
     {
         m_func = func;
     }
 
-    void reset(function_reference func) noexcept
+    constexpr void reset(function_reference func) noexcept
     {
         m_func = std::addressof(func);
     }
 
     [[nodiscard]]
     [[deprecated("Use get() instead")]]
-    handle_type target() const noexcept
+    constexpr handle_type target() const noexcept
     {
         return m_func;
     }
 
     [[nodiscard]]
-    handle_type get() const noexcept
+    constexpr handle_type get() const noexcept
     {
         return m_func;
     }
 
-    explicit operator bool() const noexcept
+    explicit constexpr operator bool() const noexcept
     {
         return m_func != nullptr;
     }
 
-    bool operator==(const script_function_ref& other) const noexcept
+    constexpr bool operator==(const script_function_ref& other) const noexcept
     {
         return m_func == other.m_func;
     }
 
-    friend bool operator==(const script_function_ref& lhs, handle_type rhs) noexcept
+    friend constexpr bool operator==(const script_function_ref& lhs, handle_type rhs) noexcept
     {
         return lhs.get() == rhs;
     }
 
-    friend bool operator==(handle_type lhs, const script_function_ref& rhs) noexcept
+    friend constexpr bool operator==(handle_type lhs, const script_function_ref& rhs) noexcept
     {
         return lhs == rhs.get();
     }
@@ -180,59 +180,59 @@ public:
     using handle_type = function_pointer;
     using result_type = script_invoke_result<R>;
 
-    script_method_ref() noexcept
+    constexpr script_method_ref() noexcept
         : script_method_ref(nullptr) {}
 
-    script_method_ref(handle_type func) noexcept
+    constexpr script_method_ref(handle_type func) noexcept
         : m_func(func) {}
 
-    script_method_ref(function_reference func) noexcept
+    constexpr script_method_ref(function_reference func) noexcept
         : m_func(std::addressof(func)) {}
 
-    void reset(std::nullptr_t = nullptr) noexcept
+    constexpr void reset(std::nullptr_t = nullptr) noexcept
     {
         m_func = nullptr;
     }
 
-    void reset(handle_type func) noexcept
+    constexpr void reset(handle_type func) noexcept
     {
         m_func = func;
     }
 
-    void reset(function_reference func) noexcept
+    constexpr void reset(function_reference func) noexcept
     {
         m_func = std::addressof(func);
     }
 
     [[nodiscard]]
     [[deprecated("Use get() instead")]]
-    handle_type target() const noexcept
+    constexpr handle_type target() const noexcept
     {
         return m_func;
     }
 
     [[nodiscard]]
-    handle_type get() const noexcept
+    constexpr handle_type get() const noexcept
     {
         return m_func;
     }
 
-    explicit operator bool() const noexcept
+    explicit constexpr operator bool() const noexcept
     {
         return m_func != nullptr;
     }
 
-    bool operator==(const script_method_ref& other) const noexcept
+    constexpr bool operator==(const script_method_ref& other) const noexcept
     {
         return m_func == other.m_func;
     }
 
-    friend bool operator==(const script_method_ref& lhs, handle_type rhs) noexcept
+    friend constexpr bool operator==(const script_method_ref& lhs, handle_type rhs) noexcept
     {
         return lhs.get() == rhs;
     }
 
-    friend bool operator==(handle_type lhs, const script_method_ref& rhs) noexcept
+    friend constexpr bool operator==(handle_type lhs, const script_method_ref& rhs) noexcept
     {
         return lhs == rhs.get();
     }
@@ -285,12 +285,12 @@ public:
      */
     [[nodiscard]]
     [[deprecated("Use get() instead")]]
-    handle_type target() const noexcept
+    constexpr handle_type target() const noexcept
     {
         return get();
     }
 
-    void swap(script_function& other) noexcept
+    constexpr void swap(script_function& other) noexcept
     {
         my_base::swap(other);
     }
@@ -355,19 +355,19 @@ public:
         return operator()(*ctx, std::forward<Args>(args)...);
     }
 
-    void swap(script_function& other) noexcept
+    constexpr void swap(script_function& other) noexcept
     {
         my_base::swap(other);
     }
 
-    operator script_function_ref<R(Args...)>() const noexcept
+    constexpr operator script_function_ref<R(Args...)>() const noexcept
     {
         return {get()};
     }
 };
 
 template <typename T>
-void swap(script_function<T>& lhs, script_function<T>& rhs) noexcept
+constexpr void swap(script_function<T>& lhs, script_function<T>& rhs) noexcept
 {
     lhs.swap(rhs);
 }
@@ -439,19 +439,19 @@ public:
         return operator()(*ctx, obj, std::forward<Args>(args)...);
     }
 
-    void swap(script_method& other) noexcept
+    constexpr void swap(script_method& other) noexcept
     {
         my_base::swap(other);
     }
 
-    operator script_method_ref<R(Args...)>() const noexcept
+    constexpr operator script_method_ref<R(Args...)>() const noexcept
     {
         return {get()};
     }
 };
 
 template <typename T>
-void swap(script_method<T>& lhs, script_method<T>& rhs) noexcept
+constexpr void swap(script_method<T>& lhs, script_method<T>& rhs) noexcept
 {
     lhs.swap(rhs);
 }

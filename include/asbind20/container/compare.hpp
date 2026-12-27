@@ -33,12 +33,12 @@ public:
     using opEquals_type = script_method_ref<bool(const void*)>;
     using opCmp_type = script_method_ref<int(const void*)>;
 
-    script_element_comparator() = default;
-    script_element_comparator(const script_element_comparator&) = default;
+    constexpr script_element_comparator() = default;
+    constexpr script_element_comparator(const script_element_comparator&) = default;
 
     script_element_comparator& operator=(const script_element_comparator&) = default;
 
-    script_element_comparator(
+    constexpr script_element_comparator(
         function_pointer opCmp,
         function_pointer opEquals
     )
@@ -46,25 +46,25 @@ public:
     {}
 
     [[nodiscard]]
-    const opEquals_type& get_opEquals() const noexcept
+    constexpr const opEquals_type& get_opEquals() const noexcept
     {
         return m_opEquals;
     }
 
     [[nodiscard]]
-    bool has_opEquals() const noexcept
+    constexpr bool has_opEquals() const noexcept
     {
         return static_cast<bool>(m_opEquals);
     }
 
     [[nodiscard]]
-    const opCmp_type& get_opCmp() const noexcept
+    constexpr const opCmp_type& get_opCmp() const noexcept
     {
         return m_opCmp;
     }
 
     [[nodiscard]]
-    bool has_opCmp() const noexcept
+    constexpr bool has_opCmp() const noexcept
     {
         return static_cast<bool>(m_opCmp);
     }
@@ -120,7 +120,7 @@ public:
         return result.value_or(false);
     }
 
-    explicit operator bool() const noexcept
+    explicit constexpr operator bool() const noexcept
     {
         return has_opCmp() || has_opEquals();
     }
@@ -138,7 +138,7 @@ class get_comparator_result
 
 public:
     get_comparator_result() = delete;
-    get_comparator_result(const get_comparator_result&) = default;
+    constexpr get_comparator_result(const get_comparator_result&) = default;
 
     ~get_comparator_result() = default;
 
@@ -152,12 +152,12 @@ public:
         error_type opCmp = AS_NAMESPACE_QUALIFIER asNO_FUNCTION;
 
         [[nodiscard]]
-        bool good() const noexcept
+        constexpr bool good() const noexcept
         {
             return opEquals >= 0 || opCmp >= 0;
         }
 
-        explicit operator bool() const noexcept
+        explicit constexpr operator bool() const noexcept
         {
             return good();
         }
@@ -166,23 +166,23 @@ public:
     using error_type = status::error_type;
 
     [[nodiscard]]
-    status get_status() const noexcept
+    constexpr status get_status() const noexcept
     {
         return m_status;
     }
 
     [[nodiscard]]
-    script_element_comparator get() const
+    constexpr script_element_comparator get() const
     {
         return {m_opCmp, m_opEquals};
     }
 
-    explicit operator bool() const noexcept
+    explicit constexpr operator bool() const noexcept
     {
         return static_cast<bool>(m_status);
     }
 
-    explicit operator script_element_comparator() const
+    explicit constexpr operator script_element_comparator() const
     {
         return get();
     }
@@ -192,7 +192,7 @@ private:
     function_pointer m_opCmp = nullptr;
     function_pointer m_opEquals = nullptr;
 
-    get_comparator_result(
+    constexpr get_comparator_result(
         status st,
         function_pointer opCmp,
         function_pointer opEquals

@@ -32,7 +32,7 @@ namespace detail
         }
 
         [[nodiscard]]
-        const_typeinfo_pointer get_type_info() const noexcept
+        constexpr const_typeinfo_pointer get_type_info() const noexcept
         {
             return m_ti;
         }
@@ -68,10 +68,10 @@ public:
         using value_type = function_pointer;
         using size_type = typename my_base::size_type;
 
-        iterator() noexcept = default;
+        constexpr iterator() noexcept = default;
 
     private:
-        iterator(
+        constexpr iterator(
             const all_methods_view* v,
             size_type idx
         ) noexcept
@@ -91,16 +91,16 @@ public:
     };
 
     all_methods_view() = delete;
-    all_methods_view(const all_methods_view&) noexcept = default;
+    constexpr all_methods_view(const all_methods_view&) noexcept = default;
 
-    explicit all_methods_view(
+    explicit constexpr all_methods_view(
         const_typeinfo_pointer ti,
         bool get_virtual = true
     ) noexcept
         : my_base(ti), m_get_virtual(get_virtual)
     {}
 
-    explicit all_methods_view(
+    explicit constexpr all_methods_view(
         const_typeinfo_reference ti,
         bool get_virtual = true
     ) noexcept
@@ -116,7 +116,7 @@ public:
     }
 
     [[nodiscard]]
-    iterator begin() const noexcept
+    constexpr iterator begin() const noexcept
     {
         return {this, 0};
     }
@@ -149,10 +149,10 @@ public:
             function_pointer>;
         using size_type = typename my_base::size_type;
 
-        iterator() noexcept = default;
+        constexpr iterator() noexcept = default;
 
     private:
-        iterator(
+        constexpr iterator(
             const all_behaviours_view* v,
             size_type idx
         ) noexcept
@@ -174,15 +174,15 @@ public:
     };
 
     all_behaviours_view() = delete;
-    all_behaviours_view(const all_behaviours_view&) noexcept = default;
+    constexpr all_behaviours_view(const all_behaviours_view&) noexcept = default;
 
-    explicit all_behaviours_view(
+    explicit constexpr all_behaviours_view(
         const_typeinfo_pointer ti
     ) noexcept
         : my_base(ti)
     {}
 
-    explicit all_behaviours_view(
+    explicit constexpr all_behaviours_view(
         const_typeinfo_reference ti
     ) noexcept
         : all_behaviours_view(std::addressof(ti))
@@ -197,7 +197,7 @@ public:
     }
 
     [[nodiscard]]
-    iterator begin() const noexcept
+    constexpr iterator begin() const noexcept
     {
         return {this, 0};
     }
@@ -225,10 +225,10 @@ public:
         using value_type = function_pointer;
         using size_type = typename my_base::size_type;
 
-        iterator() noexcept = default;
+        constexpr iterator() noexcept = default;
 
     private:
-        iterator(
+        constexpr iterator(
             const all_factories_view* v,
             size_type idx
         ) noexcept
@@ -248,9 +248,9 @@ public:
     };
 
     all_factories_view() = delete;
-    all_factories_view(const all_factories_view&) noexcept = default;
+    constexpr all_factories_view(const all_factories_view&) noexcept = default;
 
-    explicit all_factories_view(
+    explicit constexpr all_factories_view(
         const_typeinfo_pointer ti
     ) noexcept
         : my_base(ti)
@@ -265,7 +265,7 @@ public:
     }
 
     [[nodiscard]]
-    iterator begin() const noexcept
+    constexpr iterator begin() const noexcept
     {
         return {this, 0};
     }
@@ -306,10 +306,10 @@ public:
         using size_type = AS_NAMESPACE_QUALIFIER asUINT;
         using value_type = std::pair<cstring_ref, UnderlyingType>;
 
-        iterator() noexcept = default;
+        constexpr iterator() noexcept = default;
 
     private:
-        iterator(const all_enum_values_view* view, size_type idx) noexcept
+        constexpr iterator(const all_enum_values_view* view, size_type idx) noexcept
             : m_view(view), index(idx)
         {}
 
@@ -328,15 +328,15 @@ public:
     };
 
     all_enum_values_view() = delete;
-    all_enum_values_view(const all_enum_values_view&) noexcept = default;
+    constexpr all_enum_values_view(const all_enum_values_view&) noexcept = default;
 
-    explicit all_enum_values_view(
+    explicit constexpr all_enum_values_view(
         const_typeinfo_pointer ti
     ) noexcept
         : my_base(ti)
     {}
 
-    explicit all_enum_values_view(
+    explicit constexpr all_enum_values_view(
         const_typeinfo_reference ti
     ) noexcept
         : all_enum_values_view(std::addressof(ti))
@@ -351,7 +351,7 @@ public:
     }
 
     [[nodiscard]]
-    iterator begin() const noexcept
+    constexpr iterator begin() const noexcept
     {
         return {this, 0};
     }
@@ -369,7 +369,7 @@ namespace views
     {
         struct all_methods_t
         {
-            all_methods_view operator()(
+            constexpr all_methods_view operator()(
                 typeinfo_pointer ti,
                 bool get_virtual = true
             ) const
@@ -385,7 +385,7 @@ namespace views
     {
         struct all_behaviours_t
         {
-            all_behaviours_view operator()(
+            constexpr all_behaviours_view operator()(
                 const_typeinfo_pointer ti
             ) const
             {
@@ -400,7 +400,7 @@ namespace views
     {
         struct all_factories_t
         {
-            all_factories_view operator()(
+            constexpr all_factories_view operator()(
                 const_typeinfo_pointer ti
             ) const
             {
@@ -416,7 +416,7 @@ namespace views
         template <typename UnderlyingType>
         struct all_enum_values_of_t
         {
-            all_enum_values_view<UnderlyingType> operator()(
+            constexpr all_enum_values_view<UnderlyingType> operator()(
                 const_typeinfo_pointer ti
             ) const
             {

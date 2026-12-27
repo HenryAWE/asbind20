@@ -57,25 +57,25 @@ public:
     script_source_location& operator=(const script_source_location&) noexcept = default;
 
     [[nodiscard]]
-    cstring_ref section_name() const noexcept
+    constexpr cstring_ref section_name() const noexcept
     {
         return m_section_name;
     }
 
     [[nodiscard]]
-    cstring_ref function_name() const noexcept
+    constexpr cstring_ref function_name() const noexcept
     {
         return m_function_name;
     }
 
     [[nodiscard]]
-    int line() const noexcept
+    constexpr int line() const noexcept
     {
         return m_line;
     }
 
     [[nodiscard]]
-    int column() const noexcept
+    constexpr int column() const noexcept
     {
         return m_column;
     }

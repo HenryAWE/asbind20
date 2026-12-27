@@ -171,27 +171,27 @@ public:
     }
 
     [[nodiscard]]
-    pointer get() const noexcept
+    constexpr pointer get() const noexcept
     {
         return m_obj;
     }
 
-    explicit operator pointer() const noexcept
+    explicit constexpr operator pointer() const noexcept
     {
         return get();
     }
 
-    explicit operator bool() const noexcept
+    explicit constexpr operator bool() const noexcept
     {
         return get() != nullptr;
     }
 
-    reference operator*() const noexcept
+    constexpr reference operator*() const noexcept
     {
         return *get();
     }
 
-    pointer operator->() const noexcept
+    constexpr pointer operator->() const noexcept
     {
         return get();
     }
@@ -204,7 +204,7 @@ public:
      * @return Previously stored object
      */
     [[nodiscard]]
-    handle_type release() noexcept
+    constexpr handle_type release() noexcept
     {
         return std::exchange(m_obj, nullptr);
     }
@@ -339,7 +339,7 @@ protected:
         return *this;
     }
 
-    void swap(shared_script_object_interface& other) noexcept
+    constexpr void swap(shared_script_object_interface& other) noexcept
     {
         using std::swap;
         swap(m_obj, other.m_obj);
@@ -373,13 +373,13 @@ class script_object : public shared_script_object_interface<object_pointer>
 public:
     using my_base::my_base;
 
-    void swap(script_object& other) noexcept
+    constexpr void swap(script_object& other) noexcept
     {
         my_base::swap(other);
     }
 };
 
-inline void swap(script_object& lhs, script_object& rhs) noexcept
+constexpr void swap(script_object& lhs, script_object& rhs) noexcept
 {
     lhs.swap(rhs);
 }
@@ -452,28 +452,28 @@ public:
     }
 
     [[nodiscard]]
-    handle_type get() const noexcept
+    constexpr handle_type get() const noexcept
     {
         return m_ctx;
     }
 
     [[nodiscard]]
-    engine_pointer get_engine() const noexcept
+    constexpr engine_pointer get_engine() const noexcept
     {
         return m_engine;
     }
 
-    operator handle_type() const noexcept
+    constexpr operator handle_type() const noexcept
     {
         return get();
     }
 
-    context_reference operator*() const noexcept
+    constexpr context_reference operator*() const noexcept
     {
         return *get();
     }
 
-    handle_type operator->() const noexcept
+    constexpr handle_type operator->() const noexcept
     {
         return get();
     }
@@ -482,13 +482,13 @@ public:
      * @brief Returns true if current context is reused.
      */
     [[nodiscard]]
-    bool is_nested() const noexcept
+    constexpr bool is_nested() const noexcept
     {
         return m_is_nested;
     }
 
     [[nodiscard]]
-    bool will_propagate_error() const noexcept
+    constexpr bool will_propagate_error() const noexcept
     {
         return m_propagate_error;
     }
@@ -573,28 +573,28 @@ public:
     }
 
     [[nodiscard]]
-    handle_type get() const noexcept
+    constexpr handle_type get() const noexcept
     {
         return m_ctx;
     }
 
     [[nodiscard]]
-    engine_pointer get_engine() const noexcept
+    constexpr engine_pointer get_engine() const noexcept
     {
         return m_engine;
     }
 
-    operator handle_type() const noexcept
+    constexpr operator handle_type() const noexcept
     {
         return get();
     }
 
-    context_reference operator*() const noexcept
+    constexpr context_reference operator*() const noexcept
     {
         return *get();
     }
 
-    handle_type operator->() const noexcept
+    constexpr handle_type operator->() const noexcept
     {
         return get();
     }
@@ -645,13 +645,13 @@ public:
         : script_context(engine.get())
     {}
 
-    void swap(script_context& other) noexcept
+    constexpr void swap(script_context& other) noexcept
     {
         my_base::swap(other);
     }
 };
 
-inline void swap(script_context& lhs, script_context& rhs) noexcept
+constexpr void swap(script_context& lhs, script_context& rhs) noexcept
 {
     lhs.swap(rhs);
 }
@@ -666,18 +666,18 @@ public:
     using handle_type = engine_pointer;
     using pointer = engine_pointer;
 
-    script_engine() noexcept
+    constexpr script_engine() noexcept
         : m_engine(nullptr) {}
 
     script_engine(const script_engine&) = delete;
 
-    script_engine(script_engine&& other) noexcept
+    constexpr script_engine(script_engine&& other) noexcept
         : m_engine(std::exchange(other.m_engine, nullptr)) {}
 
-    explicit script_engine(handle_type engine) noexcept
+    explicit constexpr script_engine(handle_type engine) noexcept
         : m_engine(engine) {}
 
-    explicit script_engine(engine_reference engine) noexcept
+    explicit constexpr script_engine(engine_reference engine) noexcept
         : script_engine(std::addressof(engine)) {}
 
     script_engine& operator=(const script_engine&) = delete;
@@ -696,52 +696,52 @@ public:
     }
 
     [[nodiscard]]
-    handle_type get() const noexcept
+    constexpr handle_type get() const noexcept
     {
         return m_engine;
     }
 
-    bool operator==(const script_engine& rhs) const noexcept
+    constexpr bool operator==(const script_engine& rhs) const noexcept
     {
         return m_engine == rhs.m_engine;
     }
 
-    friend bool operator==(
+    friend constexpr bool operator==(
         const script_engine& lhs, pointer rhs
     ) noexcept
     {
         return lhs.get() == rhs;
     }
 
-    friend bool operator==(
+    friend constexpr bool operator==(
         pointer lhs, const script_engine& rhs
     ) noexcept
     {
         return lhs == rhs.get();
     }
 
-    explicit operator handle_type() const noexcept
+    explicit constexpr operator handle_type() const noexcept
     {
         return get();
     }
 
-    explicit operator bool() const noexcept
+    explicit constexpr operator bool() const noexcept
     {
         return get() != nullptr;
     }
 
-    engine_reference operator*() const noexcept
+    constexpr engine_reference operator*() const noexcept
     {
         return *get();
     }
 
-    handle_type operator->() const noexcept
+    constexpr handle_type operator->() const noexcept
     {
         return get();
     }
 
     [[nodiscard]]
-    handle_type release() noexcept
+    constexpr handle_type release() noexcept
     {
         return std::exchange(m_engine, nullptr);
     }
@@ -758,7 +758,7 @@ public:
         reset(std::addressof(engine));
     }
 
-    void swap(script_engine& other) noexcept
+    constexpr void swap(script_engine& other) noexcept
     {
         using std::swap;
         swap(m_engine, other.m_engine);
@@ -776,7 +776,7 @@ private:
     handle_type m_engine;
 };
 
-inline void swap(script_engine& lhs, script_engine& rhs) noexcept
+constexpr void swap(script_engine& lhs, script_engine& rhs) noexcept
 {
     lhs.swap(rhs);
 }

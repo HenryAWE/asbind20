@@ -79,7 +79,7 @@ struct gc_statistics
         }
     }
 
-    explicit operator tuple_type() const noexcept
+    explicit constexpr operator tuple_type() const noexcept
     {
         return {
             current_size,

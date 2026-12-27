@@ -40,17 +40,17 @@ public:
         m_func = ctx->GetFunction(stack_level);
     }
 
-    stacktrace_entry(const stacktrace_entry&) noexcept = default;
+    constexpr stacktrace_entry(const stacktrace_entry&) noexcept = default;
 
     stacktrace_entry& operator=(const stacktrace_entry&) noexcept = default;
 
     [[nodiscard]]
-    function_pointer get_function() const noexcept
+    constexpr function_pointer get_function() const noexcept
     {
         return m_func;
     }
 
-    explicit operator bool() const noexcept
+    explicit constexpr operator bool() const noexcept
     {
         return m_func != nullptr;
     }
@@ -130,12 +130,12 @@ public:
     using const_iterator = typename container_type::const_iterator;
     using iterator = const_iterator;
 
-    basic_stacktrace() = default;
-    basic_stacktrace(const basic_stacktrace&) = default;
-    basic_stacktrace(basic_stacktrace&&) noexcept = default;
+    constexpr basic_stacktrace() = default;
+    constexpr basic_stacktrace(const basic_stacktrace&) = default;
+    constexpr basic_stacktrace(basic_stacktrace&&) noexcept = default;
 
-    basic_stacktrace& operator=(const basic_stacktrace&) = default;
-    basic_stacktrace& operator=(basic_stacktrace&&) noexcept = default;
+    constexpr basic_stacktrace& operator=(const basic_stacktrace&) = default;
+    constexpr basic_stacktrace& operator=(basic_stacktrace&&) noexcept = default;
 
     [[nodiscard]]
     static basic_stacktrace from_context(context_reference ctx)
@@ -194,33 +194,33 @@ public:
     }
 
     [[nodiscard]]
-    size_type size() const noexcept
+    constexpr size_type size() const noexcept
     {
         return static_cast<size_type>(m_entries.size());
     }
 
     [[nodiscard]]
-    bool empty() const noexcept
+    constexpr bool empty() const noexcept
     {
         return m_entries.empty();
     }
 
-    const_iterator cbegin() const noexcept
+    constexpr const_iterator cbegin() const noexcept
     {
         return m_entries.cbegin();
     }
 
-    const_iterator cend() const noexcept
+    constexpr const_iterator cend() const noexcept
     {
         return m_entries.cend();
     }
 
-    const_iterator begin() const noexcept
+    constexpr const_iterator begin() const noexcept
     {
         return cbegin();
     }
 
-    const_iterator end() const noexcept
+    constexpr const_iterator end() const noexcept
     {
         return cend();
     }

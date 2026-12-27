@@ -679,7 +679,7 @@ decltype(auto) visit_script_type(Visitor&& vis, int type_id, VoidPtrs... args)
  * @tparam Visitor Callable that accepts the `std::in_place_type<T>`
  */
 template <typename Visitor>
-decltype(auto) visit_primitive_type_id(Visitor&& vis, int type_id)
+constexpr decltype(auto) visit_primitive_type_id(Visitor&& vis, int type_id)
 {
     ASBIND20_ASSERT(is_primitive_type(type_id));
 
@@ -837,25 +837,25 @@ public:
     /**
      * @brief Construct a new atomic counter and set the counter value to 1
      */
-    atomic_counter() noexcept
+    constexpr atomic_counter() noexcept
         : m_val(1) {}
 
-    atomic_counter(const atomic_counter&) = default;
+    constexpr atomic_counter(const atomic_counter&) = default;
 
-    atomic_counter(int val) noexcept
+    constexpr atomic_counter(int val) noexcept
         : m_val(val) {}
 
     ~atomic_counter() = default;
 
     atomic_counter& operator=(const atomic_counter&) noexcept = default;
 
-    atomic_counter& operator=(int val) noexcept
+    constexpr atomic_counter& operator=(int val) noexcept
     {
         m_val = val;
         return *this;
     }
 
-    bool operator==(const atomic_counter&) const = default;
+    constexpr bool operator==(const atomic_counter&) const = default;
 
     int inc() noexcept
     {
@@ -867,7 +867,7 @@ public:
         return AS_NAMESPACE_QUALIFIER asAtomicDec(m_val);
     }
 
-    operator int() const noexcept
+    constexpr operator int() const noexcept
     {
         return m_val;
     }
@@ -935,8 +935,8 @@ public:
     using size_type = AS_NAMESPACE_QUALIFIER asUINT;
     using raw_buffer_type = void*;
 
-    script_init_list_repeat() noexcept = default;
-    script_init_list_repeat(const script_init_list_repeat&) noexcept = default;
+    constexpr script_init_list_repeat() noexcept = default;
+    constexpr script_init_list_repeat(const script_init_list_repeat&) noexcept = default;
 
     explicit script_init_list_repeat(std::nullptr_t) = delete;
 
@@ -979,18 +979,18 @@ public:
 
     script_init_list_repeat& operator=(const script_init_list_repeat&) noexcept = default;
 
-    bool operator==(const script_init_list_repeat& rhs) const noexcept
+    constexpr bool operator==(const script_init_list_repeat& rhs) const noexcept
     {
         return m_data == rhs.data();
     }
 
     [[nodiscard]]
-    bool empty() const noexcept
+    constexpr bool empty() const noexcept
     {
         return m_size == 0;
     }
 
-    explicit operator bool() const noexcept
+    explicit constexpr operator bool() const noexcept
     {
         return m_data != nullptr;
     }
@@ -999,7 +999,7 @@ public:
      * @brief Size of the initialization list
      */
     [[nodiscard]]
-    size_type size() const noexcept
+    constexpr size_type size() const noexcept
     {
         return m_size;
     }
@@ -1008,13 +1008,13 @@ public:
      * @brief Data address of the elements
      */
     [[nodiscard]]
-    void* data() const noexcept
+    constexpr void* data() const noexcept
     {
         return m_data;
     }
 
     [[nodiscard]]
-    const void* cdata() const noexcept
+    constexpr const void* cdata() const noexcept
     {
         return m_data;
     }

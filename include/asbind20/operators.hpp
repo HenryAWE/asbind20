@@ -37,7 +37,7 @@ struct param_placeholder<T, false>
     std::string_view declaration;
 
     [[nodiscard]]
-    std::string_view get_decl() const noexcept
+    constexpr std::string_view get_decl() const noexcept
     {
         return declaration;
     }
@@ -317,7 +317,7 @@ namespace detail
     class return_proxy<Parent, Return, false>
     {
     public:
-        explicit return_proxy(const Parent& p) : m_parent(&p) {}
+        explicit constexpr return_proxy(const Parent& p) : m_parent(&p) {}
 
         template <typename RegisterHelper>
         void operator()(RegisterHelper& ar) const
@@ -336,7 +336,7 @@ namespace detail
     class return_proxy<Parent, Return, true>
     {
     public:
-        return_proxy(const Parent& p, std::string_view ret_decl)
+        constexpr return_proxy(const Parent& p, std::string_view ret_decl)
             : m_parent(&p), m_ret_decl(ret_decl) {}
 
         template <typename RegisterHelper>
@@ -358,14 +358,14 @@ namespace detail
     {
     public:
         [[nodiscard]]
-        const Derived* operator->() const noexcept
+        constexpr const Derived* operator->() const noexcept
         {
             return static_cast<const Derived*>(this);
         }
 
         template <typename Return>
         [[nodiscard]]
-        auto return_() const
+        constexpr auto return_() const
         {
             return return_proxy<Derived, Return, false>{
                 static_cast<const Derived&>(*this)
@@ -374,7 +374,7 @@ namespace detail
 
         template <typename Return>
         [[nodiscard]]
-        auto return_(std::string_view ret_decl) const
+        constexpr auto return_(std::string_view ret_decl) const
             requires(HasReturnDecl)
         {
             return return_proxy<Derived, Return, true>{

@@ -39,67 +39,67 @@ namespace detail
         using size_type = AS_NAMESPACE_QUALIFIER asUINT;
         using difference_type = std::make_signed_t<size_type>;
 
-        Derived& operator++() noexcept
+        constexpr Derived& operator++() noexcept
         {
             ++derived().index;
             return derived();
         }
 
-        Derived operator++(int) noexcept
+        constexpr Derived operator++(int) noexcept
         {
             Derived tmp(derived());
             ++derived().index;
             return tmp;
         }
 
-        Derived& operator--() noexcept
+        constexpr Derived& operator--() noexcept
         {
             ASBIND20_ASSERT(derived().index > 0);
             --derived().index;
             return derived();
         }
 
-        Derived operator--(int) noexcept
+        constexpr Derived operator--(int) noexcept
         {
             Derived tmp(derived());
             --derived().index;
             return tmp;
         }
 
-        Derived& operator+=(difference_type n) noexcept
+        constexpr Derived& operator+=(difference_type n) noexcept
         {
             derived().index += n;
             return derived();
         }
 
-        Derived& operator-=(difference_type n) noexcept
+        constexpr Derived& operator-=(difference_type n) noexcept
         {
             derived().index -= n;
             return derived();
         }
 
-        friend Derived operator+(const Derived& lhs, difference_type rhs) noexcept
+        friend constexpr Derived operator+(const Derived& lhs, difference_type rhs) noexcept
         {
             Derived tmp(lhs);
             tmp += rhs;
             return tmp;
         }
 
-        friend Derived operator+(difference_type lhs, const Derived& rhs) noexcept
+        friend constexpr Derived operator+(difference_type lhs, const Derived& rhs) noexcept
         {
             Derived tmp(rhs);
             tmp += lhs;
             return tmp;
         }
 
-        friend Derived operator-(const Derived& lhs, difference_type rhs) noexcept
+        friend constexpr Derived operator-(const Derived& lhs, difference_type rhs) noexcept
         {
             Derived tmp(lhs);
             tmp -= rhs;
             return tmp;
         }
 
-        friend difference_type operator-(const Derived& lhs, const Derived& rhs) noexcept
+        friend constexpr difference_type operator-(const Derived& lhs, const Derived& rhs) noexcept
         {
             return static_cast<difference_type>(lhs.index) -
                    static_cast<difference_type>(rhs.index);
@@ -118,7 +118,7 @@ namespace detail
             return derived().get_value(idx);
         }
 
-        friend bool operator==(
+        friend constexpr bool operator==(
             const Derived& lhs,
             const Derived& rhs
         ) noexcept
@@ -130,7 +130,7 @@ namespace detail
             return lhs.index == rhs.index;
         }
 
-        friend std::strong_ordering operator<=>(
+        friend constexpr std::strong_ordering operator<=>(
             const Derived& lhs,
             const Derived& rhs
         ) noexcept
@@ -142,7 +142,7 @@ namespace detail
             return lhs.index <=> rhs.index;
         }
 
-        explicit operator bool() const noexcept
+        explicit constexpr operator bool() const noexcept
         {
             return this->derived().m_view != nullptr;
         }
@@ -151,7 +151,7 @@ namespace detail
         constexpr indexed_iterator_interface() noexcept = default;
         constexpr indexed_iterator_interface(const indexed_iterator_interface&) noexcept = default;
 
-        indexed_iterator_interface& operator=(const indexed_iterator_interface&) noexcept = default;
+        constexpr indexed_iterator_interface& operator=(const indexed_iterator_interface&) noexcept = default;
 
     private:
         constexpr Derived& derived() noexcept

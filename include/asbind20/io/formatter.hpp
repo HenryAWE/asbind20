@@ -295,7 +295,7 @@ public:
 
 protected:
     [[nodiscard]]
-    int get_base() const noexcept
+    constexpr int get_base() const noexcept
     {
         return m_base;
     }

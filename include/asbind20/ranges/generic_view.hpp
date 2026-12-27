@@ -16,9 +16,9 @@ public:
     using size_type = int;
 
     generic_view() = delete;
-    generic_view(const generic_view&) = default;
+    constexpr generic_view(const generic_view&) = default;
 
-    generic_view(
+    constexpr generic_view(
         generic_pointer gen,
         size_type offset = 0
     ) noexcept
@@ -30,7 +30,7 @@ public:
             m_off = 0;
     }
 
-    generic_view(
+    constexpr generic_view(
         generic_reference gen,
         size_type offset = 0
     ) noexcept
@@ -44,7 +44,7 @@ public:
     {
         friend generic_view;
 
-        explicit iterator(const generic_view* view) noexcept
+        explicit constexpr iterator(const generic_view* view) noexcept
             : m_view(view)
         {
             if(m_view != nullptr) [[likely]]
@@ -57,14 +57,14 @@ public:
         using size_type = int;
         using difference_type = int;
 
-        iterator() = default;
+        constexpr iterator() = default;
 
-        explicit operator bool() const noexcept
+        explicit constexpr operator bool() const noexcept
         {
             return m_view != nullptr;
         }
 
-        bool operator==(const iterator& rhs) const noexcept
+        constexpr bool operator==(const iterator& rhs) const noexcept
         {
             ASBIND20_ASSERT(this->m_view == rhs.m_view);
             return this->m_offset == rhs.m_offset;
@@ -112,7 +112,7 @@ public:
             return m_view->get_generic()->GetArgCount() <= m_offset;
         }
 
-        void next()
+        constexpr void next()
         {
             ++m_offset;
         }
@@ -126,18 +126,18 @@ public:
         return m_gen->GetArgCount() <= m_off;
     }
 
-    iterator begin() const noexcept
+    constexpr iterator begin() const noexcept
     {
         return iterator(m_gen == nullptr ? nullptr : this);
     }
 
-    static sentinel end() noexcept
+    static constexpr sentinel end() noexcept
     {
         return {};
     }
 
     [[nodiscard]]
-    generic_pointer get_generic() const noexcept
+    constexpr generic_pointer get_generic() const noexcept
     {
         return m_gen;
     }
@@ -164,7 +164,7 @@ namespace views
     {
         struct all_generic_args_t
         {
-            generic_view operator()(
+            constexpr generic_view operator()(
                 generic_pointer gen,
                 generic_view::size_type offset = 0
             ) const
