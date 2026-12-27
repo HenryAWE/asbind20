@@ -376,7 +376,7 @@ constexpr bool is_objhandle(script_type_id_type type_id) noexcept
 [[nodiscard]]
 inline int get_script_string_type(const_engine_reference engine)
 {
-#if ANGELSCRIPT_VERSION >= 23800
+#ifdef ASBIND20_HAS_GET_STRING_FACTORY
     int string_t_id = engine.GetStringFactory();
 #else
     int string_t_id = engine.GetStringFactoryReturnTypeId();

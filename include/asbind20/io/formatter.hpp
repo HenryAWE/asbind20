@@ -432,7 +432,7 @@ private:
 };
 } // namespace asbind20::io
 
-#if defined(ASBIND20_HAS_LIB_FORMAT) && !defined(ASBIND20_USE_FMTLIB) && !defined(ASBIND20_CONFIG_NO_STD_FORMATTER)
+#if defined(ASBIND20_FORMATTER_BACKEND_STD) && !defined(ASBIND20_CONFIG_NO_STD_FORMATTER)
 
 template <asbind20::io::formattable_angelscript_enum ASEnum, typename CharT>
 struct std::formatter<ASEnum, CharT> :
@@ -456,7 +456,7 @@ struct std::formatter<ASEnum, CharT> :
 
 #endif
 
-#if defined(ASBIND20_USE_FMTLIB)
+#ifdef ASBIND20_FORMATTER_BACKEND_FMT
 
 template <asbind20::io::formattable_angelscript_enum ASEnum, typename CharT>
 struct fmt::formatter<ASEnum, CharT> :

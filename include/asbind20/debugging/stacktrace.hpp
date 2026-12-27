@@ -352,7 +352,7 @@ namespace detail
 } // namespace detail
 } // namespace asbind20::debugging
 
-#if defined(ASBIND20_HAS_LIB_FORMAT) && !defined(ASBIND20_USE_FMTLIB)
+#if defined(ASBIND20_FORMATTER_BACKEND_STD) && !defined(ASBIND20_CONFIG_NO_STD_FORMATTER)
 
 template <>
 struct std::formatter<asbind20::debugging::stacktrace_entry> :
@@ -364,7 +364,7 @@ struct std::formatter<asbind20::debugging::basic_stacktrace<Allocator>> :
     asbind20::debugging::detail::basic_stacktrace_formatter<Allocator, char>
 {};
 
-#elif defined(ASBIND20_USE_FMTLIB)
+#elif defined(ASBIND20_FORMATTER_BACKEND_FMT)
 
 // {fmt} provides a generic formatter for every range in <fmt/ranges.h> since {fmt} 11.
 // Since `basic_stacktrace` is a range too,

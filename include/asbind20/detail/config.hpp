@@ -55,6 +55,13 @@
 #    define ASBIND20_HAS_LIB_REFLECTION __cpp_lib_reflection
 #endif
 
+// Selected formatting backend
+#if defined(ASBIND20_USE_FMTLIB)
+#    define ASBIND20_FORMATTER_BACKEND_FMT
+#elif defined(ASBIND20_HAS_LIB_FORMAT)
+#    define ASBIND20_FORMATTER_BACKEND_STD
+#endif
+
 #if ANGELSCRIPT_VERSION >= 23800
 // AngelScript 2.38+ supports retrieving string factory from engine
 // via asIScriptEngine::GetStringFactory

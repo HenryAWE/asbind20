@@ -16,7 +16,7 @@
 #include "../detail/config.hpp"
 #include "../detail/err_handler.hpp"
 
-#if defined(ASBIND20_HAS_LIB_FORMAT) && !defined(ASBIND20_USE_FMTLIB)
+#ifdef ASBIND20_FORMATTER_BACKEND_STD
 
 #    define ASBIND20_HAS_FORMAT_LIBRARY "<format>"
 
@@ -57,7 +57,7 @@ namespace fmtlib
 #endif
 
 // Allow users to choose {fmt} as a formatting backend
-#if defined(ASBIND20_USE_FMTLIB)
+#ifdef ASBIND20_FORMATTER_BACKEND_FMT
 
 #    define ASBIND20_HAS_FORMAT_LIBRARY "{fmt}"
 
