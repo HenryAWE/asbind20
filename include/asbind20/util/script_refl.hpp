@@ -28,18 +28,7 @@ struct script_func_param_info
 [[nodiscard]]
 inline auto get_func_param_info(
     function_reference func, arg_index_type idx
-)
-    -> script_result<script_func_param_info>
-{
-    script_func_param_info result;
-    int r = func.GetParam(
-        idx, &result.type_id, &result.flags, &result.name, &result.default_arg
-    );
-    if(r < 0) [[unlikely]]
-        return {bad_script_result, r};
-
-    return script_result{std::move(result), r};
-}
+) -> script_result<script_func_param_info>;
 
 /**
  * @brief Gets the information of the parameter at the given index
@@ -52,14 +41,7 @@ inline auto get_func_param_info(
 [[nodiscard]]
 inline auto get_func_param_info(
     function_pointer func, arg_index_type idx
-)
-    -> script_result<script_func_param_info>
-{
-    if(!func) [[unlikely]]
-        return {bad_script_result, AS_NAMESPACE_QUALIFIER asINVALID_ARG};
-
-    return get_func_param_info(*func, idx);
-}
+) -> script_result<script_func_param_info>;
 
 struct script_func_var_info
 {
@@ -80,18 +62,7 @@ struct script_func_var_info
 [[nodiscard]]
 inline auto get_func_var_info(
     function_reference func, arg_index_type idx
-)
-    -> script_result<script_func_var_info>
-{
-    script_func_var_info result;
-    int r = func.GetVar(
-        idx, &result.name, &result.type_id
-    );
-    if(r < 0) [[unlikely]]
-        return {bad_script_result, r};
-
-    return script_result{std::move(result), r};
-}
+) -> script_result<script_func_var_info>;
 
 /**
  * @brief Gets the information of the local variable at the given index
@@ -106,14 +77,7 @@ inline auto get_func_var_info(
 [[nodiscard]]
 inline auto get_func_var_info(
     function_pointer func, arg_index_type idx
-)
-    -> script_result<script_func_var_info>
-{
-    if(!func) [[unlikely]]
-        return {bad_script_result, AS_NAMESPACE_QUALIFIER asINVALID_ARG};
-
-    return get_func_var_info(*func, idx);
-}
+) -> script_result<script_func_var_info>;
 
 struct script_global_var_info
 {
@@ -133,22 +97,7 @@ struct script_global_var_info
 [[nodiscard]]
 inline auto get_global_var_info(
     module_reference m, arg_index_type idx
-)
-    -> script_result<script_global_var_info>
-{
-    script_global_var_info result;
-    int r = m.GetGlobalVar(
-        idx,
-        &result.name,
-        &result.name_space,
-        &result.type_id,
-        &result.is_const
-    );
-    if(r < 0) [[unlikely]]
-        return {bad_script_result, r};
-
-    return script_result{std::move(result), r};
-}
+) -> script_result<script_global_var_info>;
 
 /**
  * @brief Gets the information of the global variable at the given index
@@ -161,14 +110,9 @@ inline auto get_global_var_info(
 [[nodiscard]]
 inline auto get_global_var_info(
     module_pointer m, arg_index_type idx
-)
-    -> script_result<script_global_var_info>
-{
-    if(!m) [[unlikely]]
-        return {bad_script_result, AS_NAMESPACE_QUALIFIER asINVALID_ARG};
-
-    return get_global_var_info(*m, idx);
-}
+) -> script_result<script_global_var_info>;
 } // namespace asbind20
+
+#include "script_refl.inl"
 
 #endif
