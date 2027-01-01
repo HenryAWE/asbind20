@@ -8,7 +8,7 @@
 namespace asbind20
 {
 inline auto get_func_param_info(
-    function_reference func, arg_index_type idx
+    const_function_reference func, arg_index_type idx
 ) -> script_result<script_func_param_info>
 {
     script_func_param_info result;
@@ -22,7 +22,7 @@ inline auto get_func_param_info(
 }
 
 inline auto get_func_param_info(
-    function_pointer func, arg_index_type idx
+    const_function_pointer func, arg_index_type idx
 ) -> script_result<script_func_param_info>
 {
     if(!func) [[unlikely]]
@@ -32,7 +32,7 @@ inline auto get_func_param_info(
 }
 
 inline auto get_func_var_info(
-    function_reference func, arg_index_type idx
+    const_function_reference func, arg_index_type idx
 ) -> script_result<script_func_var_info>
 {
     script_func_var_info result;
@@ -46,7 +46,7 @@ inline auto get_func_var_info(
 }
 
 inline auto get_func_var_info(
-    function_pointer func, arg_index_type idx
+    const_function_pointer func, arg_index_type idx
 ) -> script_result<script_func_var_info>
 {
     if(!func) [[unlikely]]
@@ -56,7 +56,7 @@ inline auto get_func_var_info(
 }
 
 inline auto get_global_var_info(
-    module_reference m, arg_index_type idx
+    const_module_reference m, arg_index_type idx
 ) -> script_result<script_global_var_info>
 {
     script_global_var_info result;
@@ -74,7 +74,7 @@ inline auto get_global_var_info(
 }
 
 inline auto get_global_var_info(
-    module_pointer m, arg_index_type idx
+    const_module_pointer m, arg_index_type idx
 ) -> script_result<script_global_var_info>
 {
     if(!m) [[unlikely]]

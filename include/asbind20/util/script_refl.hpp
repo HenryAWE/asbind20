@@ -27,7 +27,7 @@ struct script_func_param_info
  */
 [[nodiscard]]
 inline auto get_func_param_info(
-    function_reference func, arg_index_type idx
+    const_function_reference func, arg_index_type idx
 ) -> script_result<script_func_param_info>;
 
 /**
@@ -40,7 +40,7 @@ inline auto get_func_param_info(
  */
 [[nodiscard]]
 inline auto get_func_param_info(
-    function_pointer func, arg_index_type idx
+    const_function_pointer func, arg_index_type idx
 ) -> script_result<script_func_param_info>;
 
 struct script_func_var_info
@@ -61,7 +61,7 @@ struct script_func_var_info
  */
 [[nodiscard]]
 inline auto get_func_var_info(
-    function_reference func, arg_index_type idx
+    const_function_reference func, arg_index_type idx
 ) -> script_result<script_func_var_info>;
 
 /**
@@ -76,7 +76,7 @@ inline auto get_func_var_info(
  */
 [[nodiscard]]
 inline auto get_func_var_info(
-    function_pointer func, arg_index_type idx
+    const_function_pointer func, arg_index_type idx
 ) -> script_result<script_func_var_info>;
 
 struct script_global_var_info
@@ -96,7 +96,7 @@ struct script_global_var_info
  */
 [[nodiscard]]
 inline auto get_global_var_info(
-    module_reference m, arg_index_type idx
+    const_module_reference m, arg_index_type idx
 ) -> script_result<script_global_var_info>;
 
 /**
@@ -109,7 +109,7 @@ inline auto get_global_var_info(
  */
 [[nodiscard]]
 inline auto get_global_var_info(
-    module_pointer m, arg_index_type idx
+    const_module_pointer m, arg_index_type idx
 ) -> script_result<script_global_var_info>;
 } // namespace asbind20
 
