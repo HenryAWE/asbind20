@@ -1139,6 +1139,7 @@ public:
      * @return True if successful
      */
     static bool construct(data_type& data, engine_pointer engine, int type_id);
+    static bool construct(data_type& data, engine_reference engine, int type_id);
 
     /**
      * @brief Copy construct the stored value from another value
@@ -1153,6 +1154,7 @@ public:
      * @note Make sure this helper doesn't contain a constructed object previously!
      */
     static bool copy_construct(data_type& data, engine_pointer engine, int type_id, const void* ref);
+    static bool copy_construct(data_type& data, engine_reference engine, int type_id, const void* ref);
 
     /**
      * @brief Copy assign the stored value from another value
@@ -1170,6 +1172,7 @@ public:
      * @note Make sure the stored value is valid!
      */
     static bool copy_assign_from(data_type& data, engine_pointer engine, int type_id, const void* ref);
+    static bool copy_assign_from(data_type& data, engine_reference engine, int type_id, const void* ref);
 
     /**
      * @brief Copy assign the stored value to destination
@@ -1187,6 +1190,7 @@ public:
      * @note Make sure the stored value is valid!
      */
     static bool copy_assign_to(const data_type& data, engine_pointer engine, int type_id, void* out);
+    static bool copy_assign_to(const data_type& data, engine_reference engine, int type_id, void* out);
 
     /**
      * @brief Destroy the stored object
@@ -1196,6 +1200,7 @@ public:
      * @param type_id Type ID. Must @b NOT be void (`asTYPEID_VOID`)
      */
     static void destroy(data_type& data, engine_pointer engine, int type_id);
+    static void destroy(data_type& data, engine_reference engine, int type_id);
 
     /**
      * @brief Enumerate references of stored object for GC
@@ -1205,7 +1210,8 @@ public:
      * @param data Stored value
      * @param ti Type information
      */
-    static void enum_refs(data_type& data, typeinfo_pointer ti);
+    static void enum_refs(const data_type& data, typeinfo_pointer ti);
+    static void enum_refs(const data_type& data, typeinfo_reference ti);
 };
 } // namespace asbind20::container
 

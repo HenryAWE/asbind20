@@ -4,6 +4,7 @@
 #pragma once
 
 #include "memory.hpp"
+#include <memory>
 #include <new>
 #include <limits>
 
@@ -133,6 +134,11 @@ inline bool single::construct(data_type& data, engine_pointer engine, int type_i
     return true;
 }
 
+inline bool single::construct(data_type& data, engine_reference engine, int type_id)
+{
+    return construct(data, std::addressof(engine), type_id);
+}
+
 inline bool single::copy_construct(data_type& data, engine_pointer engine, int type_id, const void* ref)
 {
     ASBIND20_ASSERT(!is_void_type(type_id));
@@ -165,6 +171,11 @@ inline bool single::copy_construct(data_type& data, engine_pointer engine, int t
     }
 
     return true;
+}
+
+inline bool single::copy_construct(data_type& data, engine_reference engine, int type_id, const void* ref)
+{
+    return copy_construct(data, std::addressof(engine), type_id, ref);
 }
 
 inline bool single::copy_assign_from(data_type& data, engine_pointer engine, int type_id, const void* ref)
@@ -201,6 +212,11 @@ inline bool single::copy_assign_from(data_type& data, engine_pointer engine, int
     }
 
     return true;
+}
+
+inline bool single::copy_assign_from(data_type& data, engine_reference engine, int type_id, const void* ref)
+{
+    return copy_assign_from(data, std::addressof(engine), type_id, ref);
 }
 
 inline bool single::copy_assign_to(const data_type& data, engine_pointer engine, int type_id, void* out)
@@ -245,6 +261,11 @@ inline bool single::copy_assign_to(const data_type& data, engine_pointer engine,
     return true;
 }
 
+inline bool single::copy_assign_to(const data_type& data, engine_reference engine, int type_id, void* out)
+{
+    return copy_assign_to(data, std::addressof(engine), type_id, out);
+}
+
 inline void single::destroy(data_type& data, engine_pointer engine, int type_id)
 {
     if(is_primitive_type(type_id))
@@ -263,7 +284,12 @@ inline void single::destroy(data_type& data, engine_pointer engine, int type_id)
     data.ptr = nullptr;
 }
 
-inline void single::enum_refs(data_type& data, typeinfo_pointer ti)
+inline void single::destroy(data_type& data, engine_reference engine, int type_id)
+{
+    destroy(data, std::addressof(engine), type_id);
+}
+
+inline void single::enum_refs(const data_type& data, typeinfo_pointer ti)
 {
     if(!ti) [[unlikely]]
         return;
@@ -282,6 +308,11 @@ inline void single::enum_refs(data_type& data, typeinfo_pointer ti)
             object_ref(data), ti
         );
     }
+}
+
+inline void single::enum_refs(const data_type& data, typeinfo_reference ti)
+{
+    enum_refs(data, std::addressof(ti));
 }
 } // namespace asbind20::container
 
