@@ -378,6 +378,70 @@ The view is an input range — it does not support random access or multi-pass i
   :members:
   :undoc-members:
 
+Script Reflection
+=================
+
+Helpers for inspecting the reflection information of script functions and modules. The returned
+value is a ``asbind20::script_result``, so it can be inspected in the same way as any other script
+invocation result: it is convertible to ``bool``, and on failure it carries the error code reported
+by AngelScript. The string fields in the returned structures are non-owning references into the
+script data, which stay valid as long as the function or module exists.
+
+Every helper is available in two flavors — taking a reference, or taking a pointer which may be
+``nullptr``. Passing a null pointer yields ``asINVALID_ARG`` instead of crashing.
+
+.. code-block:: c++
+
+    #include <asbind20/asbind.hpp>
+    #include <asbind20/util/script_refl.hpp>
+
+    auto* f = m->GetFunctionByName("f");
+
+    auto param = asbind20::get_func_param_info(f, 0);
+    if(param)
+    {
+        std::cout << "parameter 0: " << param->name
+                  << ", type id: " << param->type_id << '\n';
+    }
+    else
+    {
+        std::cout << "failed with error code " << param.error() << '\n';
+    }
+
+Function Parameters
+-------------------
+
+.. doxygenstruct:: asbind20::script_func_param_info
+  :members:
+  :undoc-members:
+
+.. doxygenfunction:: asbind20::get_func_param_info(const_function_reference, arg_index_type)
+.. doxygenfunction:: asbind20::get_func_param_info(const_function_pointer, arg_index_type)
+
+Function Variables
+------------------
+
+The parameters of the function are stored in the variable list as well, so the local variables
+start after them. The returned information requires the function to have script data attached,
+otherwise an error is reported.
+
+.. doxygenstruct:: asbind20::script_func_var_info
+  :members:
+  :undoc-members:
+
+.. doxygenfunction:: asbind20::get_func_var_info(const_function_reference, arg_index_type)
+.. doxygenfunction:: asbind20::get_func_var_info(const_function_pointer, arg_index_type)
+
+Global Variables
+----------------
+
+.. doxygenstruct:: asbind20::script_global_var_info
+  :members:
+  :undoc-members:
+
+.. doxygenfunction:: asbind20::get_global_var_info(const_module_reference, arg_index_type)
+.. doxygenfunction:: asbind20::get_global_var_info(const_module_pointer, arg_index_type)
+
 Debugging
 =========
 
