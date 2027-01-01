@@ -24,6 +24,7 @@ Bug fix
 - Fix crash in ``with_cstr`` caused by empty string view.
 - Fix multiple use-after-free.
 - Fix missing reference interfaces.
+- Fix wrong type name in ``primitive_type_of``.
 
 2.1.1
 -----
