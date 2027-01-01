@@ -171,27 +171,27 @@ public:
     }
 
     [[nodiscard]]
-    pointer get() const noexcept
+    constexpr pointer get() const noexcept
     {
         return m_obj;
     }
 
-    explicit operator pointer() const noexcept
+    explicit constexpr operator pointer() const noexcept
     {
         return get();
     }
 
-    explicit operator bool() const noexcept
+    explicit constexpr operator bool() const noexcept
     {
         return get() != nullptr;
     }
 
-    reference operator*() const noexcept
+    constexpr reference operator*() const noexcept
     {
         return *get();
     }
 
-    pointer operator->() const noexcept
+    constexpr pointer operator->() const noexcept
     {
         return get();
     }
@@ -204,7 +204,7 @@ public:
      * @return Previously stored object
      */
     [[nodiscard]]
-    handle_type release() noexcept
+    constexpr handle_type release() noexcept
     {
         return std::exchange(m_obj, nullptr);
     }
@@ -339,7 +339,7 @@ protected:
         return *this;
     }
 
-    void swap(shared_script_object_interface& other) noexcept
+    constexpr void swap(shared_script_object_interface& other) noexcept
     {
         using std::swap;
         swap(m_obj, other.m_obj);
@@ -373,13 +373,13 @@ class script_object : public shared_script_object_interface<object_pointer>
 public:
     using my_base::my_base;
 
-    void swap(script_object& other) noexcept
+    constexpr void swap(script_object& other) noexcept
     {
         my_base::swap(other);
     }
 };
 
-inline void swap(script_object& lhs, script_object& rhs) noexcept
+constexpr void swap(script_object& lhs, script_object& rhs) noexcept
 {
     lhs.swap(rhs);
 }
@@ -452,28 +452,28 @@ public:
     }
 
     [[nodiscard]]
-    handle_type get() const noexcept
+    constexpr handle_type get() const noexcept
     {
         return m_ctx;
     }
 
     [[nodiscard]]
-    engine_pointer get_engine() const noexcept
+    constexpr engine_pointer get_engine() const noexcept
     {
         return m_engine;
     }
 
-    operator handle_type() const noexcept
+    constexpr operator handle_type() const noexcept
     {
         return get();
     }
 
-    context_reference operator*() const noexcept
+    constexpr context_reference operator*() const noexcept
     {
         return *get();
     }
 
-    handle_type operator->() const noexcept
+    constexpr handle_type operator->() const noexcept
     {
         return get();
     }
@@ -482,13 +482,13 @@ public:
      * @brief Returns true if current context is reused.
      */
     [[nodiscard]]
-    bool is_nested() const noexcept
+    constexpr bool is_nested() const noexcept
     {
         return m_is_nested;
     }
 
     [[nodiscard]]
-    bool will_propagate_error() const noexcept
+    constexpr bool will_propagate_error() const noexcept
     {
         return m_propagate_error;
     }
@@ -573,28 +573,28 @@ public:
     }
 
     [[nodiscard]]
-    handle_type get() const noexcept
+    constexpr handle_type get() const noexcept
     {
         return m_ctx;
     }
 
     [[nodiscard]]
-    engine_pointer get_engine() const noexcept
+    constexpr engine_pointer get_engine() const noexcept
     {
         return m_engine;
     }
 
-    operator handle_type() const noexcept
+    constexpr operator handle_type() const noexcept
     {
         return get();
     }
 
-    context_reference operator*() const noexcept
+    constexpr context_reference operator*() const noexcept
     {
         return *get();
     }
 
-    handle_type operator->() const noexcept
+    constexpr handle_type operator->() const noexcept
     {
         return get();
     }
@@ -645,13 +645,13 @@ public:
         : script_context(engine.get())
     {}
 
-    void swap(script_context& other) noexcept
+    constexpr void swap(script_context& other) noexcept
     {
         my_base::swap(other);
     }
 };
 
-inline void swap(script_context& lhs, script_context& rhs) noexcept
+constexpr void swap(script_context& lhs, script_context& rhs) noexcept
 {
     lhs.swap(rhs);
 }
@@ -666,18 +666,18 @@ public:
     using handle_type = engine_pointer;
     using pointer = engine_pointer;
 
-    script_engine() noexcept
+    constexpr script_engine() noexcept
         : m_engine(nullptr) {}
 
     script_engine(const script_engine&) = delete;
 
-    script_engine(script_engine&& other) noexcept
+    constexpr script_engine(script_engine&& other) noexcept
         : m_engine(std::exchange(other.m_engine, nullptr)) {}
 
-    explicit script_engine(handle_type engine) noexcept
+    explicit constexpr script_engine(handle_type engine) noexcept
         : m_engine(engine) {}
 
-    explicit script_engine(engine_reference engine) noexcept
+    explicit constexpr script_engine(engine_reference engine) noexcept
         : script_engine(std::addressof(engine)) {}
 
     script_engine& operator=(const script_engine&) = delete;
@@ -696,52 +696,52 @@ public:
     }
 
     [[nodiscard]]
-    handle_type get() const noexcept
+    constexpr handle_type get() const noexcept
     {
         return m_engine;
     }
 
-    bool operator==(const script_engine& rhs) const noexcept
+    constexpr bool operator==(const script_engine& rhs) const noexcept
     {
         return m_engine == rhs.m_engine;
     }
 
-    friend bool operator==(
+    friend constexpr bool operator==(
         const script_engine& lhs, pointer rhs
     ) noexcept
     {
         return lhs.get() == rhs;
     }
 
-    friend bool operator==(
+    friend constexpr bool operator==(
         pointer lhs, const script_engine& rhs
     ) noexcept
     {
         return lhs == rhs.get();
     }
 
-    explicit operator handle_type() const noexcept
+    explicit constexpr operator handle_type() const noexcept
     {
         return get();
     }
 
-    explicit operator bool() const noexcept
+    explicit constexpr operator bool() const noexcept
     {
         return get() != nullptr;
     }
 
-    engine_reference operator*() const noexcept
+    constexpr engine_reference operator*() const noexcept
     {
         return *get();
     }
 
-    handle_type operator->() const noexcept
+    constexpr handle_type operator->() const noexcept
     {
         return get();
     }
 
     [[nodiscard]]
-    handle_type release() noexcept
+    constexpr handle_type release() noexcept
     {
         return std::exchange(m_engine, nullptr);
     }
@@ -758,7 +758,7 @@ public:
         reset(std::addressof(engine));
     }
 
-    void swap(script_engine& other) noexcept
+    constexpr void swap(script_engine& other) noexcept
     {
         using std::swap;
         swap(m_engine, other.m_engine);
@@ -776,7 +776,7 @@ private:
     handle_type m_engine;
 };
 
-inline void swap(script_engine& lhs, script_engine& rhs) noexcept
+constexpr void swap(script_engine& lhs, script_engine& rhs) noexcept
 {
     lhs.swap(rhs);
 }
@@ -1066,361 +1066,154 @@ template <>
 struct std::hash<asbind20::script_typeinfo> : std::hash<asbind20::shared_script_object_interface<asbind20::typeinfo_pointer>>
 {};
 
-namespace asbind20
+namespace asbind20::container
 {
-namespace container
+/**
+ * @brief A set of helper for storing a single script object
+ */
+class single
 {
+public:
     /**
-     * @brief A set of helper for storing a single script object
+     * @brief Helper for storing data
+     *
+     * @note This helper needs an external type ID for correctly handle the stored data,
+     *       so it is recommended to use this helper as a member of container class, together with a member for storing type ID.
      */
-    class single
+    union data_type
     {
-    public:
-        /**
-         * @brief Helper for storing data
-         *
-         * @note This helper needs an external type ID for correctly handle the stored data,
-         *       so it is recommended to use this helper as a member of container class, together with a member for storing type ID.
-         */
-        union data_type
-        {
-            /** primitive value */
-            std::byte primitive[8];
-            /** script handle */
-            void* handle;
-            /** script object */
-            void* ptr;
+        /** primitive value */
+        std::byte primitive[8];
+        /** script handle */
+        void* handle;
+        /** script object */
+        void* ptr;
 
-            data_type()
-                : ptr(nullptr) {}
+        data_type();
 
-            data_type(const data_type&) = delete;
+        data_type(const data_type&) = delete;
 
-            data_type(data_type&& other) noexcept
-            {
-                // Cast to void* to avoid clangd warning
-                std::memcpy(
-                    static_cast<void*>(this), static_cast<void*>(&other), sizeof(data_type)
-                );
-                other.ptr = nullptr;
-            }
-
-            /**
-             * @warning Due to limitations of the AngelScript interface, it won't properly release the stored object.
-             *          Remember to manually clear the stored object before destroying the helper!
-             */
-            ~data_type()
-            {
-                ASBIND20_ASSERT(ptr == nullptr && "reference not released");
-            }
-
-            data_type& operator=(data_type&& other) noexcept
-            {
-                if(this == &other) [[unlikely]]
-                    return *this;
-
-                // Cast to void* to avoid clangd warning
-                std::memcpy(
-                    static_cast<void*>(this), static_cast<void*>(&other), sizeof(data_type)
-                );
-                other.ptr = nullptr;
-
-                return *this;
-            }
-        };
+        data_type(data_type&& other) noexcept;
 
         /**
-         * @name Get the address of the data
-         *
-         * This can be used to implemented a function that return reference of data to script
+         * @warning Due to limitations of the AngelScript interface, it won't properly release the stored object.
+         *          Remember to manually clear the stored object before destroying the helper!
          */
-        /// @{
+        ~data_type();
 
-        static void* data_address(data_type& data, int type_id)
-        {
-            ASBIND20_ASSERT(!is_void_type(type_id));
-
-            if(is_primitive_type(type_id))
-                return data.primitive;
-            else if(is_objhandle(type_id))
-                return &data.handle;
-            else
-                return data.ptr;
-        }
-
-        static const void* data_address(const data_type& data, int type_id)
-        {
-            ASBIND20_ASSERT(!is_void_type(type_id));
-
-            if(is_primitive_type(type_id))
-                return data.primitive;
-            else if(is_objhandle(type_id))
-                return &data.handle;
-            else
-                return data.ptr;
-        }
-
-        /// @}
-
-        /**
-         * @brief Get the referenced object
-         *
-         * This allows direct interaction with the stored object, whether it's an object handle or not
-         *
-         * @note Only valid if the type of stored data is @b NOT a primitive value
-         */
-        [[nodiscard]]
-        static void* object_ref(const data_type& data) noexcept
-        {
-            return data.ptr;
-        }
-
-        // TODO: API receiving asITypeInfo*
-
-        /**
-         * @brief Construct the stored value using its default constructor
-         *
-         * @param data Stored value
-         * @param engine Script engine
-         * @param type_id Type ID. Must @b NOT be void (`asTYPEID_VOID`)
-         *
-         * @return True if successful
-         */
-        static bool construct(data_type& data, engine_pointer engine, int type_id)
-        {
-            ASBIND20_ASSERT(!is_void_type(type_id));
-
-            if(is_primitive_type(type_id))
-            {
-                std::memset(data.primitive, 0, 8);
-            }
-            else if(is_objhandle(type_id))
-            {
-                data.handle = nullptr;
-            }
-            else
-            {
-                void* ptr = engine->CreateScriptObject(
-                    engine->GetTypeInfoById(type_id)
-                );
-                if(!ptr) [[unlikely]]
-                    return false;
-                data.ptr = ptr;
-            }
-
-            return true;
-        }
-
-        /**
-         * @brief Copy construct the stored value from another value
-         *
-         * @param data Stored value
-         * @param engine Script engine
-         * @param type_id Type ID. Must @b NOT be void (`asTYPEID_VOID`)
-         * @param ref Address of the value. Must @b NOT be `nullptr`
-         *
-         * @return True if successful
-         *
-         * @note Make sure this helper doesn't contain a constructed object previously!
-         */
-        static bool copy_construct(data_type& data, engine_pointer engine, int type_id, const void* ref)
-        {
-            ASBIND20_ASSERT(!is_void_type(type_id));
-
-            if(is_primitive_type(type_id))
-            {
-                copy_primitive_value(data.primitive, ref, type_id);
-            }
-            else if(is_objhandle(type_id))
-            {
-                void* handle = *static_cast<void* const*>(ref);
-                data.handle = handle;
-                if(handle)
-                {
-                    engine->AddRefScriptObject(
-                        handle,
-                        engine->GetTypeInfoById(type_id)
-                    );
-                }
-            }
-            else
-            {
-                void* ptr = engine->CreateScriptObjectCopy(
-                    const_cast<void*>(ref),
-                    engine->GetTypeInfoById(type_id)
-                );
-                if(!ptr) [[unlikely]]
-                    return false;
-                data.ptr = ptr;
-            }
-
-            return true;
-        }
-
-        /**
-         * @brief Copy assign the stored value from another value
-         *
-         * @param data Stored value
-         * @param engine Script engine
-         * @param type_id Type ID. Must @b NOT be void (`asTYPEID_VOID`)
-         * @param ref Address of the value. Must @b NOT be `nullptr`.
-         *            It may be the address of the stored value itself.
-         *            Assigning the stored handle to itself is a no-op and
-         *            won't release it prematurely.
-         *
-         * @return True if successful
-         *
-         * @note Make sure the stored value is valid!
-         */
-        static bool copy_assign_from(data_type& data, engine_pointer engine, int type_id, const void* ref)
-        {
-            ASBIND20_ASSERT(!is_void_type(type_id));
-
-            if(is_primitive_type(type_id))
-            {
-                copy_primitive_value(data.primitive, ref, type_id);
-            }
-            else if(is_objhandle(type_id))
-            {
-                auto* ti = engine->GetTypeInfoById(type_id);
-                void* handle = *static_cast<void* const*>(ref);
-
-                // Assigning the stored handle to itself is a no-op
-                if(data.handle == handle) [[unlikely]]
-                    return true;
-
-                if(handle)
-                    engine->AddRefScriptObject(handle, ti);
-                if(data.handle)
-                    engine->ReleaseScriptObject(data.handle, ti);
-                data.handle = handle;
-            }
-            else
-            {
-                int r = engine->AssignScriptObject(
-                    data.ptr,
-                    const_cast<void*>(ref),
-                    engine->GetTypeInfoById(type_id)
-                );
-                return r >= 0;
-            }
-
-            return true;
-        }
-
-        /**
-         * @brief Copy assign the stored value to destination
-         *
-         * @param data Stored value
-         * @param engine Script engine
-         * @param type_id Type ID. Must @b NOT be void (`asTYPEID_VOID`)
-         * @param out Address of the destination. Must @b NOT be `nullptr`.
-         *            It may be the address of the stored value itself.
-         *            Assigning the stored handle to itself is a no-op and
-         *            won't release it prematurely.
-         *
-         * @return True if successful
-         *
-         * @note Make sure the stored value is valid!
-         */
-        static bool copy_assign_to(const data_type& data, engine_pointer engine, int type_id, void* out)
-        {
-            ASBIND20_ASSERT(!is_void_type(type_id));
-            ASBIND20_ASSERT(out != nullptr);
-
-            if(is_primitive_type(type_id))
-            {
-                copy_primitive_value(out, data.primitive, type_id);
-            }
-            else if(is_objhandle(type_id))
-            {
-                void** out_handle = static_cast<void**>(out);
-
-                auto* ti = engine->GetTypeInfoById(type_id);
-
-                void* handle = data.handle;
-                void* old_handle = *out_handle;
-
-                // Assigning the stored handle to itself is a no-op
-                if(old_handle == handle) [[unlikely]]
-                    return true;
-
-                if(handle)
-                    engine->AddRefScriptObject(handle, ti);
-                *out_handle = handle;
-                if(old_handle)
-                    engine->ReleaseScriptObject(old_handle, ti);
-            }
-            else
-            {
-                int r = engine->AssignScriptObject(
-                    out,
-                    data.ptr,
-                    engine->GetTypeInfoById(type_id)
-                );
-
-                return r >= 0;
-            }
-
-            return true;
-        }
-
-        /**
-         * @brief Destroy the stored object
-         *
-         * @param data Stored value
-         * @param engine Script engine
-         * @param type_id Type ID. Must @b NOT be void (`asTYPEID_VOID`)
-         */
-        static void destroy(data_type& data, engine_pointer engine, int type_id)
-        {
-            if(is_primitive_type(type_id))
-            {
-                // Suppressing assertion in destructor
-                ASBIND20_ASSERT((data.ptr = nullptr, true));
-                return;
-            }
-
-            if(!data.ptr)
-                return;
-            engine->ReleaseScriptObject(
-                data.ptr,
-                engine->GetTypeInfoById(type_id)
-            );
-            data.ptr = nullptr;
-        }
-
-        /**
-         * @brief Enumerate references of stored object for GC
-         *
-         * @details This function has no effect for non-garbage collected types
-         *
-         * @param data Stored value
-         * @param ti Type information
-         */
-        static void enum_refs(data_type& data, typeinfo_pointer ti)
-        {
-            if(!ti) [[unlikely]]
-                return;
-
-            auto flags = ti->GetFlags();
-            if(!(flags & AS_NAMESPACE_QUALIFIER asOBJ_GC)) [[unlikely]]
-                return;
-
-            if(flags & AS_NAMESPACE_QUALIFIER asOBJ_REF)
-            {
-                ti->GetEngine()->GCEnumCallback(object_ref(data));
-            }
-            else if(flags & AS_NAMESPACE_QUALIFIER asOBJ_VALUE)
-            {
-                ti->GetEngine()->ForwardGCEnumReferences(
-                    object_ref(data), ti
-                );
-            }
-        }
+        data_type& operator=(data_type&& other) noexcept;
     };
-} // namespace container
-} // namespace asbind20
+
+    /**
+     * @name Get the address of the data
+     *
+     * This can be used to implemented a function that return reference of data to script
+     */
+    /// @{
+
+    static void* data_address(data_type& data, int type_id);
+
+    static const void* data_address(const data_type& data, int type_id);
+
+    /// @}
+
+    /**
+     * @brief Get the referenced object
+     *
+     * This allows direct interaction with the stored object, whether it's an object handle or not
+     *
+     * @note Only valid if the type of stored data is @b NOT a primitive value
+     */
+    [[nodiscard]]
+    static void* object_ref(const data_type& data) noexcept;
+
+    // TODO: API receiving asITypeInfo*
+
+    /**
+     * @brief Construct the stored value using its default constructor
+     *
+     * @param data Stored value
+     * @param engine Script engine
+     * @param type_id Type ID. Must @b NOT be void (`asTYPEID_VOID`)
+     *
+     * @return True if successful
+     */
+    static bool construct(data_type& data, engine_pointer engine, int type_id);
+    static bool construct(data_type& data, engine_reference engine, int type_id);
+
+    /**
+     * @brief Copy construct the stored value from another value
+     *
+     * @param data Stored value
+     * @param engine Script engine
+     * @param type_id Type ID. Must @b NOT be void (`asTYPEID_VOID`)
+     * @param ref Address of the value. Must @b NOT be `nullptr`
+     *
+     * @return True if successful
+     *
+     * @note Make sure this helper doesn't contain a constructed object previously!
+     */
+    static bool copy_construct(data_type& data, engine_pointer engine, int type_id, const void* ref);
+    static bool copy_construct(data_type& data, engine_reference engine, int type_id, const void* ref);
+
+    /**
+     * @brief Copy assign the stored value from another value
+     *
+     * @param data Stored value
+     * @param engine Script engine
+     * @param type_id Type ID. Must @b NOT be void (`asTYPEID_VOID`)
+     * @param ref Address of the value. Must @b NOT be `nullptr`.
+     *            It may be the address of the stored value itself.
+     *            Assigning the stored handle to itself is a no-op and
+     *            won't release it prematurely.
+     *
+     * @return True if successful
+     *
+     * @note Make sure the stored value is valid!
+     */
+    static bool copy_assign_from(data_type& data, engine_pointer engine, int type_id, const void* ref);
+    static bool copy_assign_from(data_type& data, engine_reference engine, int type_id, const void* ref);
+
+    /**
+     * @brief Copy assign the stored value to destination
+     *
+     * @param data Stored value
+     * @param engine Script engine
+     * @param type_id Type ID. Must @b NOT be void (`asTYPEID_VOID`)
+     * @param out Address of the destination. Must @b NOT be `nullptr`.
+     *            It may be the address of the stored value itself.
+     *            Assigning the stored handle to itself is a no-op and
+     *            won't release it prematurely.
+     *
+     * @return True if successful
+     *
+     * @note Make sure the stored value is valid!
+     */
+    static bool copy_assign_to(const data_type& data, engine_pointer engine, int type_id, void* out);
+    static bool copy_assign_to(const data_type& data, engine_reference engine, int type_id, void* out);
+
+    /**
+     * @brief Destroy the stored object
+     *
+     * @param data Stored value
+     * @param engine Script engine
+     * @param type_id Type ID. Must @b NOT be void (`asTYPEID_VOID`)
+     */
+    static void destroy(data_type& data, engine_pointer engine, int type_id);
+    static void destroy(data_type& data, engine_reference engine, int type_id);
+
+    /**
+     * @brief Enumerate references of stored object for GC
+     *
+     * @details This function has no effect for non-garbage collected types
+     *
+     * @param data Stored value
+     * @param ti Type information
+     */
+    static void enum_refs(const data_type& data, typeinfo_pointer ti);
+    static void enum_refs(const data_type& data, typeinfo_reference ti);
+};
+} // namespace asbind20::container
 
 #include "memory.inl"
 

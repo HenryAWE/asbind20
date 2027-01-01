@@ -31,7 +31,7 @@ public:
         : m_aux(const_cast<T*>(aux)) {}
 
     [[nodiscard]]
-    void* get_address() const noexcept
+    constexpr void* get_address() const noexcept
     {
         return m_aux;
     }

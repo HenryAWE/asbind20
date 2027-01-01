@@ -439,7 +439,7 @@ namespace util
 } // namespace util
 } // namespace asbind20
 
-#if defined(ASBIND20_HAS_LIB_FORMAT) && !defined(ASBIND20_USE_FMTLIB)
+#if defined(ASBIND20_FORMATTER_BACKEND_STD) && !defined(ASBIND20_CONFIG_NO_STD_FORMATTER)
 
 template <>
 struct std::formatter<asbind20::cstring_ref> : std::formatter<std::string_view>
@@ -463,7 +463,7 @@ struct std::formatter<asbind20::util::fixed_string<Size>> : std::formatter<std::
     }
 };
 
-#elif defined(ASBIND20_USE_FMTLIB)
+#elif defined(ASBIND20_FORMATTER_BACKEND_FMT)
 
 template <>
 struct fmt::formatter<asbind20::cstring_ref> : fmt::formatter<std::string_view>

@@ -412,7 +412,7 @@ public:
     }
 
     [[nodiscard]]
-    const std::string& get_name() const noexcept
+    constexpr const std::string& get_name() const noexcept
     {
         return m_name;
     }

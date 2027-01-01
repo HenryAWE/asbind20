@@ -1,0 +1,304 @@
+#ifndef ASBIND20_IO_TO_STRING_INL
+#define ASBIND20_IO_TO_STRING_INL
+
+#pragma once
+
+#include "to_string.hpp"
+
+namespace asbind20
+{
+namespace detail
+{
+#define ASBIND20_DETAIL_TO_CSTR_HELPER(enumerator) \
+case AS_NAMESPACE_QUALIFIER enumerator: return #enumerator
+
+    constexpr const char* state_to_cstr(AS_NAMESPACE_QUALIFIER asEContextState state) noexcept
+    {
+        switch(state)
+        {
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asEXECUTION_FINISHED);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asEXECUTION_SUSPENDED);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asEXECUTION_ABORTED);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asEXECUTION_EXCEPTION);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asEXECUTION_PREPARED);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asEXECUTION_UNINITIALIZED);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asEXECUTION_ACTIVE);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asEXECUTION_ERROR);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asEXECUTION_DESERIALIZATION);
+
+        [[unlikely]] default:
+            return nullptr;
+        }
+    }
+
+    constexpr const char* ret_to_cstr(AS_NAMESPACE_QUALIFIER asERetCodes ret) noexcept
+    {
+        switch(ret)
+        {
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asSUCCESS);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asERROR);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asCONTEXT_ACTIVE);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asCONTEXT_NOT_FINISHED);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asCONTEXT_NOT_PREPARED);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asINVALID_ARG);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asNO_FUNCTION);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asNOT_SUPPORTED);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asINVALID_NAME);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asNAME_TAKEN);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asINVALID_DECLARATION);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asINVALID_OBJECT);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asINVALID_TYPE);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asALREADY_REGISTERED);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asMULTIPLE_FUNCTIONS);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asNO_MODULE);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asNO_GLOBAL_VAR);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asINVALID_CONFIGURATION);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asINVALID_INTERFACE);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asCANT_BIND_ALL_FUNCTIONS);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asLOWER_ARRAY_DIMENSION_NOT_REGISTERED);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asWRONG_CONFIG_GROUP);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asCONFIG_GROUP_IS_IN_USE);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asILLEGAL_BEHAVIOUR_FOR_TYPE);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asWRONG_CALLING_CONV);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asBUILD_IN_PROGRESS);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asINIT_GLOBAL_VARS_FAILED);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asOUT_OF_MEMORY);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asMODULE_IS_IN_USE);
+
+        [[unlikely]] default:
+            return nullptr;
+        }
+    }
+
+    constexpr const char* msg_type_to_cstr(AS_NAMESPACE_QUALIFIER asEMsgType msg_type) noexcept
+    {
+        switch(msg_type)
+        {
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asMSGTYPE_ERROR);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asMSGTYPE_WARNING);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asMSGTYPE_INFORMATION);
+
+        [[unlikely]] default:
+            return nullptr;
+        }
+    }
+
+    constexpr const char* tc_to_cstr(AS_NAMESPACE_QUALIFIER asETokenClass tc) noexcept
+    {
+        switch(tc)
+        {
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asTC_UNKNOWN);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asTC_KEYWORD);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asTC_VALUE);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asTC_IDENTIFIER);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asTC_COMMENT);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asTC_WHITESPACE);
+
+        [[unlikely]] default:
+            return nullptr;
+        }
+    }
+
+    constexpr const char* engine_prop_to_cstr(
+        AS_NAMESPACE_QUALIFIER asEEngineProp prop
+    ) noexcept
+    {
+        switch(prop)
+        {
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asEP_ALLOW_UNSAFE_REFERENCES);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asEP_OPTIMIZE_BYTECODE);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asEP_COPY_SCRIPT_SECTIONS);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asEP_MAX_STACK_SIZE);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asEP_USE_CHARACTER_LITERALS);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asEP_ALLOW_MULTILINE_STRINGS);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asEP_ALLOW_IMPLICIT_HANDLE_TYPES);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asEP_BUILD_WITHOUT_LINE_CUES);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asEP_INIT_GLOBAL_VARS_AFTER_BUILD);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asEP_REQUIRE_ENUM_SCOPE);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asEP_SCRIPT_SCANNER);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asEP_INCLUDE_JIT_INSTRUCTIONS);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asEP_STRING_ENCODING);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asEP_PROPERTY_ACCESSOR_MODE);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asEP_EXPAND_DEF_ARRAY_TO_TMPL);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asEP_AUTO_GARBAGE_COLLECT);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asEP_DISALLOW_GLOBAL_VARS);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asEP_ALWAYS_IMPL_DEFAULT_CONSTRUCT);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asEP_COMPILER_WARNINGS);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asEP_DISALLOW_VALUE_ASSIGN_FOR_REF_TYPE);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asEP_ALTER_SYNTAX_NAMED_ARGS);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asEP_DISABLE_INTEGER_DIVISION);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asEP_DISALLOW_EMPTY_LIST_ELEMENTS);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asEP_PRIVATE_PROP_AS_PROTECTED);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asEP_ALLOW_UNICODE_IDENTIFIERS);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asEP_HEREDOC_TRIM_MODE);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asEP_MAX_NESTED_CALLS);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asEP_GENERIC_CALL_MODE);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asEP_INIT_STACK_SIZE);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asEP_INIT_CALL_STACK_SIZE);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asEP_MAX_CALL_STACK_SIZE);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asEP_IGNORE_DUPLICATE_SHARED_INTF);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asEP_NO_DEBUG_OUTPUT);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asEP_DISABLE_SCRIPT_CLASS_GC);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asEP_JIT_INTERFACE_VERSION);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asEP_ALWAYS_IMPL_DEFAULT_COPY);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asEP_ALWAYS_IMPL_DEFAULT_COPY_CONSTRUCT);
+#if ANGELSCRIPT_VERSION >= 23800
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asEP_MEMBER_INIT_MODE);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asEP_BOOL_CONVERSION_MODE);
+            ASBIND20_DETAIL_TO_CSTR_HELPER(asEP_FOREACH_SUPPORT);
+#endif
+        [[unlikely]] default:
+            return nullptr;
+        }
+    }
+
+#undef ASBIND20_DETAIL_TO_CSTR_HELPER
+} // namespace detail
+
+inline std::string to_string(AS_NAMESPACE_QUALIFIER asEContextState state)
+{
+    const char* cstr = detail::state_to_cstr(state);
+    if(cstr) [[likely]]
+        return cstr;
+    else
+    {
+        return "asEContextState(" +
+               std::to_string(static_cast<int>(state)) +
+               ')';
+    }
+}
+
+inline std::wstring to_wstring(AS_NAMESPACE_QUALIFIER asEContextState state)
+{
+    const char* cstr = detail::state_to_cstr(state);
+    if(cstr) [[likely]]
+    {
+        std::string_view sv = cstr;
+        return std::wstring(sv.cbegin(), sv.cend());
+    }
+    else
+    {
+        return L"asEContextState(" +
+               std::to_wstring(static_cast<int>(state)) +
+               L')';
+    }
+}
+
+inline std::string to_string(AS_NAMESPACE_QUALIFIER asERetCodes ret)
+{
+    const char* cstr = detail::ret_to_cstr(ret);
+    if(cstr) [[likely]]
+        return cstr;
+    else
+    {
+        return "asERetCodes(" +
+               std::to_string(static_cast<int>(ret)) +
+               ')';
+    }
+}
+
+inline std::wstring to_wstring(AS_NAMESPACE_QUALIFIER asERetCodes ret)
+{
+    const char* cstr = detail::ret_to_cstr(ret);
+    if(cstr) [[likely]]
+    {
+        std::string_view sv = cstr;
+        return std::wstring(sv.cbegin(), sv.cend());
+    }
+    else
+    {
+        return L"asERetCodes(" +
+               std::to_wstring(static_cast<int>(ret)) +
+               L')';
+    }
+}
+
+inline std::string to_string(AS_NAMESPACE_QUALIFIER asEMsgType msg_type)
+{
+    const char* cstr = detail::msg_type_to_cstr(msg_type);
+    if(cstr) [[likely]]
+        return cstr;
+    else
+    {
+        return "asEMsgType(" +
+               std::to_string(static_cast<int>(msg_type)) +
+               ')';
+    }
+}
+
+inline std::wstring to_wstring(AS_NAMESPACE_QUALIFIER asEMsgType msg_type)
+{
+    const char* cstr = detail::msg_type_to_cstr(msg_type);
+    if(cstr) [[likely]]
+    {
+        std::string_view sv = cstr;
+        return std::wstring(sv.cbegin(), sv.cend());
+    }
+    else
+    {
+        return L"asEMsgType(" +
+               std::to_wstring(static_cast<int>(msg_type)) +
+               L')';
+    }
+}
+
+inline std::string to_string(AS_NAMESPACE_QUALIFIER asETokenClass tc)
+{
+    const char* cstr = detail::tc_to_cstr(tc);
+    if(cstr) [[likely]]
+        return cstr;
+    else
+    {
+        return "asETokenClass(" +
+               std::to_string(static_cast<int>(tc)) +
+               ')';
+    }
+}
+
+inline std::wstring to_wstring(AS_NAMESPACE_QUALIFIER asETokenClass tc)
+{
+    const char* cstr = detail::tc_to_cstr(tc);
+    if(cstr) [[likely]]
+    {
+        std::string_view sv = cstr;
+        return std::wstring(sv.cbegin(), sv.cend());
+    }
+    else
+    {
+        return L"asETokenClass(" +
+               std::to_wstring(static_cast<int>(tc)) +
+               L')';
+    }
+}
+
+inline std::string to_string(AS_NAMESPACE_QUALIFIER asEEngineProp prop)
+{
+    const char* cstr = detail::engine_prop_to_cstr(prop);
+    if(cstr) [[likely]]
+        return cstr;
+    else
+    {
+        return "asEEngineProp(" +
+               std::to_string(static_cast<int>(prop)) +
+               ')';
+    }
+}
+
+inline std::wstring to_wstring(AS_NAMESPACE_QUALIFIER asEEngineProp prop)
+{
+    const char* cstr = detail::engine_prop_to_cstr(prop);
+    if(cstr) [[likely]]
+    {
+        std::string_view sv = cstr;
+        return std::wstring(sv.cbegin(), sv.cend());
+    }
+    else
+    {
+        return L"asEEngineProp(" +
+               std::to_wstring(static_cast<int>(prop)) +
+               L')';
+    }
+}
+} // namespace asbind20
+
+#endif

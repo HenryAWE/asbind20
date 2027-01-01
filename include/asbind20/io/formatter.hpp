@@ -37,7 +37,7 @@ namespace detail
         return out;
     }
 
-    template <typename CharT, typename OutputIt>
+    template <typename OutputIt>
     constexpr auto output_fallback(
         OutputIt out, std::string_view type_name, int underlying
     ) -> OutputIt
@@ -111,7 +111,7 @@ constexpr auto copy_debug_representation_to(
     if(!cstr) [[unlikely]]
     {
         using namespace std::string_view_literals;
-        return detail::output_fallback<CharT>(
+        return detail::output_fallback(
             out, "asEEngineProp"sv, static_cast<int>(prop)
         );
     }
@@ -130,7 +130,7 @@ constexpr auto copy_debug_representation_to(
     if(!cstr) [[unlikely]]
     {
         using namespace std::string_view_literals;
-        return detail::output_fallback<CharT>(
+        return detail::output_fallback(
             out, "asEContextState"sv, static_cast<int>(state)
         );
     }
@@ -149,7 +149,7 @@ constexpr auto copy_debug_representation_to(
     if(!cstr) [[unlikely]]
     {
         using namespace std::string_view_literals;
-        return detail::output_fallback<CharT>(
+        return detail::output_fallback(
             out, "asERetCodes"sv, static_cast<int>(ret)
         );
     }
@@ -168,7 +168,7 @@ constexpr auto copy_debug_representation_to(
     if(!cstr) [[unlikely]]
     {
         using namespace std::string_view_literals;
-        return detail::output_fallback<CharT>(
+        return detail::output_fallback(
             out, "asEMsgType"sv, static_cast<int>(msg_type)
         );
     }
@@ -187,7 +187,7 @@ constexpr auto copy_debug_representation_to(
     if(!cstr) [[unlikely]]
     {
         using namespace std::string_view_literals;
-        return detail::output_fallback<CharT>(
+        return detail::output_fallback(
             out, "asETokenClass"sv, static_cast<int>(tc)
         );
     }
@@ -295,7 +295,7 @@ public:
 
 protected:
     [[nodiscard]]
-    int get_base() const noexcept
+    constexpr int get_base() const noexcept
     {
         return m_base;
     }
@@ -432,7 +432,7 @@ private:
 };
 } // namespace asbind20::io
 
-#if defined(ASBIND20_HAS_LIB_FORMAT) && !defined(ASBIND20_USE_FMTLIB) && !defined(ASBIND20_CONFIG_NO_STD_FORMATTER)
+#if defined(ASBIND20_FORMATTER_BACKEND_STD) && !defined(ASBIND20_CONFIG_NO_STD_FORMATTER)
 
 template <asbind20::io::formattable_angelscript_enum ASEnum, typename CharT>
 struct std::formatter<ASEnum, CharT> :
@@ -456,7 +456,7 @@ struct std::formatter<ASEnum, CharT> :
 
 #endif
 
-#if defined(ASBIND20_USE_FMTLIB)
+#ifdef ASBIND20_FORMATTER_BACKEND_FMT
 
 template <asbind20::io::formattable_angelscript_enum ASEnum, typename CharT>
 struct fmt::formatter<ASEnum, CharT> :

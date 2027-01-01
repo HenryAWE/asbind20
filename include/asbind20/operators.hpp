@@ -37,7 +37,7 @@ struct param_placeholder<T, false>
     std::string_view declaration;
 
     [[nodiscard]]
-    std::string_view get_decl() const noexcept
+    constexpr std::string_view get_decl() const noexcept
     {
         return declaration;
     }
@@ -317,7 +317,7 @@ namespace detail
     class return_proxy<Parent, Return, false>
     {
     public:
-        explicit return_proxy(const Parent& p) : m_parent(&p) {}
+        explicit constexpr return_proxy(const Parent& p) : m_parent(&p) {}
 
         template <typename RegisterHelper>
         void operator()(RegisterHelper& ar) const
@@ -336,7 +336,7 @@ namespace detail
     class return_proxy<Parent, Return, true>
     {
     public:
-        return_proxy(const Parent& p, std::string_view ret_decl)
+        constexpr return_proxy(const Parent& p, std::string_view ret_decl)
             : m_parent(&p), m_ret_decl(ret_decl) {}
 
         template <typename RegisterHelper>
@@ -358,14 +358,14 @@ namespace detail
     {
     public:
         [[nodiscard]]
-        const Derived* operator->() const noexcept
+        constexpr const Derived* operator->() const noexcept
         {
             return static_cast<const Derived*>(this);
         }
 
         template <typename Return>
         [[nodiscard]]
-        auto return_() const
+        constexpr auto return_() const
         {
             return return_proxy<Derived, Return, false>{
                 static_cast<const Derived&>(*this)
@@ -374,7 +374,7 @@ namespace detail
 
         template <typename Return>
         [[nodiscard]]
-        auto return_(std::string_view ret_decl) const
+        constexpr auto return_(std::string_view ret_decl) const
             requires(HasReturnDecl)
         {
             return return_proxy<Derived, Return, true>{
@@ -708,38 +708,10 @@ namespace detail
                                              [std::declval<std::add_lvalue_reference_t<Index>>()]);
     };
 
-    // Unary operator class templates
-
-    // Prefix unary: OP this  (e.g., -this, ++this, ~this)
+    // Unary operator class template, covering both prefix (OP this) and
+    // postfix (this OP) forms. The distinction is carried by OpTag.
     template <typename OpTag, bool ThisConst>
-    class unary_prefix_op : public operator_base<unary_prefix_op<OpTag, ThisConst>, true>
-    {
-    public:
-        template <typename Return, typename RegisterHelper>
-        void register_impl(RegisterHelper& ar, std::string_view ret_decl) const
-        {
-            using class_type = typename RegisterHelper::class_type;
-            using T = this_arg_t<class_type, ThisConst>;
-
-            auto decl = detail::gen_unary_decl(ret_decl, OpTag::name, ThisConst);
-
-            ar.method(
-                decl,
-                [](T& v) -> Return
-                { return OpTag::apply(v); },
-                objlast
-            );
-        }
-
-        template <typename RegisterHelper>
-        using deduce_return_t = decltype(OpTag::apply(
-            std::declval<this_arg_t<typename RegisterHelper::class_type, ThisConst>&>()
-        ));
-    };
-
-    // Suffix unary: this OP  (e.g., this++, this--)
-    template <typename OpTag, bool ThisConst>
-    class unary_suffix_op : public operator_base<unary_suffix_op<OpTag, ThisConst>, true>
+    class unary_op : public operator_base<unary_op<OpTag, ThisConst>, true>
     {
     public:
         template <typename Return, typename RegisterHelper>
@@ -827,28 +799,28 @@ inline constexpr this_placeholder<true> const_this;
 // Unary prefix operators
 template <bool ThisConst>
 constexpr auto operator-(this_placeholder<ThisConst>)
-    -> detail::unary_prefix_op<detail::opNeg, ThisConst>
+    -> detail::unary_op<detail::opNeg, ThisConst>
 {
     return {};
 }
 
 template <bool ThisConst>
 constexpr auto operator~(this_placeholder<ThisConst>)
-    -> detail::unary_prefix_op<detail::opCom, ThisConst>
+    -> detail::unary_op<detail::opCom, ThisConst>
 {
     return {};
 }
 
 template <bool ThisConst>
 constexpr auto operator++(this_placeholder<ThisConst>)
-    -> detail::unary_prefix_op<detail::opPreInc, ThisConst>
+    -> detail::unary_op<detail::opPreInc, ThisConst>
 {
     return {};
 }
 
 template <bool ThisConst>
 constexpr auto operator--(this_placeholder<ThisConst>)
-    -> detail::unary_prefix_op<detail::opPreDec, ThisConst>
+    -> detail::unary_op<detail::opPreDec, ThisConst>
 {
     return {};
 }
@@ -856,14 +828,14 @@ constexpr auto operator--(this_placeholder<ThisConst>)
 // Unary suffix operators (extra int parameter is C++ postfix convention)
 template <bool ThisConst>
 constexpr auto operator++(this_placeholder<ThisConst>, int)
-    -> detail::unary_suffix_op<detail::opPostInc, ThisConst>
+    -> detail::unary_op<detail::opPostInc, ThisConst>
 {
     return {};
 }
 
 template <bool ThisConst>
 constexpr auto operator--(this_placeholder<ThisConst>, int)
-    -> detail::unary_suffix_op<detail::opPostDec, ThisConst>
+    -> detail::unary_op<detail::opPostDec, ThisConst>
 {
     return {};
 }

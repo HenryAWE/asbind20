@@ -14,6 +14,7 @@
 #include <functional>
 #include <memory>
 #include <new>
+#include <optional>
 #include <string>
 #include <tuple>
 #include <type_traits>
@@ -60,7 +61,7 @@ namespace detail
     {
         using error_type = int;
 
-        static bool has_value(error_type e) noexcept
+        static constexpr bool has_value(error_type e) noexcept
         {
             return e >= 0;
         }
@@ -82,7 +83,7 @@ namespace detail
     {
         using error_type = AS_NAMESPACE_QUALIFIER asERetCodes;
 
-        static bool has_value(error_type e) noexcept
+        static constexpr bool has_value(error_type e) noexcept
         {
             return static_cast<int>(e) >= 0;
         }
@@ -193,7 +194,7 @@ public:
     template <typename U>
     using rebind = script_result<U, Policy>;
 
-    script_result(bad_script_result_t, error_type e) noexcept
+    constexpr script_result(bad_script_result_t, error_type e) noexcept
     {
         // The error status shouldn't have value for this constructor
         if(helper::has_value(e)) [[unlikely]]
@@ -201,7 +202,7 @@ public:
         m_status = e;
     }
 
-    explicit script_result(const T& value, error_type status = helper::good_status)
+    explicit constexpr script_result(const T& value, error_type status = helper::good_status)
         : script_result(
               std::piecewise_construct,
               std::forward_as_tuple(value),
@@ -209,7 +210,7 @@ public:
           )
     {}
 
-    explicit script_result(
+    explicit constexpr script_result(
         T&& value, error_type status = helper::good_status
     ) noexcept(std::is_nothrow_move_constructible_v<T>)
         : script_result(
@@ -220,7 +221,7 @@ public:
     {}
 
     template <typename... Args1, typename Args2>
-    script_result(
+    constexpr script_result(
         std::piecewise_construct_t,
         std::tuple<Args1...> args,
         std::tuple<Args2> status
@@ -239,7 +240,7 @@ public:
         m_status = e;
     }
 
-    script_result(script_result&& other) noexcept(
+    constexpr script_result(script_result&& other) noexcept(
         std::is_nothrow_move_constructible_v<value_type>
     )
         : m_status(other.m_status)
@@ -248,14 +249,14 @@ public:
             val_emplace_impl(std::move(other.m_value));
     }
 
-    script_result(const script_result& other)
+    constexpr script_result(const script_result& other)
         : m_status(other.m_status)
     {
         if(has_value())
             val_emplace_impl(other.m_value);
     }
 
-    script_result& operator=(const script_result& other)
+    constexpr script_result& operator=(const script_result& other)
     {
         if(this == &other)
             return *this;
@@ -277,7 +278,7 @@ public:
         return *this;
     }
 
-    script_result& operator=(script_result&& other) noexcept(
+    constexpr script_result& operator=(script_result&& other) noexcept(
         std::is_nothrow_move_constructible_v<value_type> &&
         std::is_nothrow_move_assignable_v<value_type>
     )
@@ -302,25 +303,25 @@ public:
         return *this;
     }
 
-    ~script_result()
+    constexpr ~script_result()
     {
         if(has_value())
             destroy_impl();
     }
 
     [[nodiscard]]
-    bool has_value() const noexcept
+    constexpr bool has_value() const noexcept
     {
         return helper::has_value(m_status);
     }
 
-    explicit operator bool() const noexcept
+    explicit constexpr operator bool() const noexcept
     {
         return has_value();
     }
 
     template <typename... Args>
-    void emplace_value(Args&&... args)
+    constexpr void emplace_value(Args&&... args)
     {
         if(has_value())
             destroy_impl();
@@ -329,58 +330,58 @@ public:
         m_status = helper::good_status;
     }
 
-    value_type& operator*() & noexcept
+    constexpr value_type& operator*() & noexcept
     {
         return m_value;
     }
 
-    value_type&& operator*() && noexcept
+    constexpr value_type&& operator*() && noexcept
     {
         return std::move(m_value);
     }
 
-    const value_type& operator*() const& noexcept
+    constexpr const value_type& operator*() const& noexcept
     {
         return m_value;
     }
 
-    const value_type&& operator*() const&& noexcept
+    constexpr const value_type&& operator*() const&& noexcept
     {
         return std::move(m_value);
     }
 
-    value_type* operator->() noexcept
+    constexpr value_type* operator->() noexcept
     {
         return std::addressof(m_value);
     }
 
-    const value_type* operator->() const noexcept
+    constexpr const value_type* operator->() const noexcept
     {
         return std::addressof(m_value);
     }
 
-    value_type& value() &
+    constexpr value_type& value() &
     {
         if(!has_value()) [[unlikely]]
             my_base::throw_bad_access(m_status);
         return m_value;
     }
 
-    value_type&& value() &&
+    constexpr value_type&& value() &&
     {
         if(!has_value()) [[unlikely]]
             my_base::throw_bad_access(m_status);
         return std::move(m_value);
     }
 
-    const value_type& value() const&
+    constexpr const value_type& value() const&
     {
         if(!has_value()) [[unlikely]]
             my_base::throw_bad_access(m_status);
         return m_value;
     }
 
-    const value_type&& value() const&&
+    constexpr const value_type&& value() const&&
     {
         if(!has_value()) [[unlikely]]
             my_base::throw_bad_access(m_status);
@@ -388,7 +389,7 @@ public:
     }
 
     [[nodiscard]]
-    error_type error() const noexcept
+    constexpr error_type error() const noexcept
     {
         return m_status;
     }
@@ -400,7 +401,7 @@ public:
     }
 
     template <std::convertible_to<value_type> U>
-    value_type value_or(U&& alt)
+    constexpr value_type value_or(U&& alt)
     {
         return *this ? m_value : std::forward<U>(alt);
     }
@@ -428,25 +429,25 @@ public:
     }
 
     template <typename F>
-    auto transform(F&& f) &
+    constexpr auto transform(F&& f) &
     {
         ASBIND20_SCRIPT_RESULT_TRANSFORM_IMPL(value_type&, m_value);
     }
 
     template <typename F>
-    auto transform(F&& f) &&
+    constexpr auto transform(F&& f) &&
     {
         ASBIND20_SCRIPT_RESULT_TRANSFORM_IMPL(value_type&&, std::move(m_value));
     }
 
     template <typename F>
-    auto transform(F&& f) const&
+    constexpr auto transform(F&& f) const&
     {
         ASBIND20_SCRIPT_RESULT_TRANSFORM_IMPL(const value_type&, m_value);
     }
 
     template <typename F>
-    auto transform(F&& f) const&&
+    constexpr auto transform(F&& f) const&&
     {
         ASBIND20_SCRIPT_RESULT_TRANSFORM_IMPL(const value_type&&, std::move(m_value));
     }
@@ -454,7 +455,7 @@ public:
 #undef ASBIND20_SCRIPT_RESULT_TRANSFORM_IMPL
 
     template <typename F>
-    auto and_then(F&& f) &
+    constexpr auto and_then(F&& f) &
     {
         using ret_t = std::remove_cvref_t<std::invoke_result_t<F, value_type&>>;
         if(!has_value())
@@ -463,7 +464,7 @@ public:
     }
 
     template <typename F>
-    auto and_then(F&& f) &&
+    constexpr auto and_then(F&& f) &&
     {
         using ret_t = std::remove_cvref_t<std::invoke_result_t<F, value_type&&>>;
         if(!has_value())
@@ -472,7 +473,7 @@ public:
     }
 
     template <typename F>
-    auto and_then(F&& f) const&
+    constexpr auto and_then(F&& f) const&
     {
         using ret_t = std::remove_cvref_t<std::invoke_result_t<F, const value_type&>>;
         if(!has_value())
@@ -481,7 +482,7 @@ public:
     }
 
     template <typename F>
-    auto and_then(F&& f) const&&
+    constexpr auto and_then(F&& f) const&&
     {
         using ret_t = std::remove_cvref_t<std::invoke_result_t<F, const value_type&&>>;
         if(!has_value())
@@ -490,7 +491,7 @@ public:
     }
 
     template <typename F>
-    auto or_else(F&& f) &
+    constexpr auto or_else(F&& f) &
     {
         if(has_value())
             return *this;
@@ -498,7 +499,7 @@ public:
     }
 
     template <typename F>
-    auto or_else(F&& f) &&
+    constexpr auto or_else(F&& f) &&
     {
         if(has_value())
             return std::move(*this);
@@ -506,7 +507,7 @@ public:
     }
 
     template <typename F>
-    auto or_else(F&& f) const&
+    constexpr auto or_else(F&& f) const&
     {
         if(has_value())
             return *this;
@@ -514,14 +515,14 @@ public:
     }
 
     template <typename F>
-    auto or_else(F&& f) const&&
+    constexpr auto or_else(F&& f) const&&
     {
         if(has_value())
             return std::move(*this);
         return std::invoke(std::forward<F>(f), std::move(m_status));
     }
 
-    void swap(script_result& other) noexcept(
+    constexpr void swap(script_result& other) noexcept(
         std::is_nothrow_move_constructible_v<value_type> &&
         std::is_nothrow_move_assignable_v<value_type>
     )
@@ -560,7 +561,7 @@ public:
     using optional_type = std::optional<value_type>;
 
     [[nodiscard]]
-    optional_type to_optional() &
+    constexpr optional_type to_optional() &
     {
         if(!has_value())
             return std::nullopt;
@@ -568,7 +569,7 @@ public:
     }
 
     [[nodiscard]]
-    optional_type to_optional() &&
+    constexpr optional_type to_optional() &&
     {
         if(!has_value())
             return std::nullopt;
@@ -576,7 +577,7 @@ public:
     }
 
     [[nodiscard]]
-    optional_type to_optional() const&
+    constexpr optional_type to_optional() const&
     {
         if(!has_value())
             return std::nullopt;
@@ -584,7 +585,7 @@ public:
     }
 
     [[nodiscard]]
-    optional_type to_optional() const&&
+    constexpr optional_type to_optional() const&&
     {
         if(!has_value())
             return std::nullopt;
@@ -597,7 +598,7 @@ public:
     using expected_type = std::expected<T, error_type>;
 
     [[nodiscard]]
-    expected_type to_expected() &
+    constexpr expected_type to_expected() &
     {
         if(has_value())
             return expected_type(m_value);
@@ -605,7 +606,7 @@ public:
     }
 
     [[nodiscard]]
-    expected_type to_expected() &&
+    constexpr expected_type to_expected() &&
     {
         if(has_value())
             return expected_type(std::move(m_value));
@@ -613,7 +614,7 @@ public:
     }
 
     [[nodiscard]]
-    expected_type to_expected() const&
+    constexpr expected_type to_expected() const&
     {
         if(has_value())
             return expected_type(m_value);
@@ -621,7 +622,7 @@ public:
     }
 
     [[nodiscard]]
-    expected_type to_expected() const&&
+    constexpr expected_type to_expected() const&&
     {
         if(has_value())
             return expected_type(std::move(m_value));
@@ -638,15 +639,15 @@ private:
 
     error_type m_status = helper::bad_status;
 
-    void destroy_impl()
+    constexpr void destroy_impl()
     {
         std::destroy_at(std::addressof(m_value));
     }
 
     template <typename... Args>
-    void val_emplace_impl(Args&&... args)
+    constexpr void val_emplace_impl(Args&&... args)
     {
-        new(std::addressof(m_value)) value_type(std::forward<Args>(args)...);
+        std::construct_at(std::addressof(m_value), std::forward<Args>(args)...);
     }
 };
 
@@ -663,14 +664,14 @@ public:
     template <typename U>
     using rebind = script_result<U, Policy>;
 
-    script_result(bad_script_result_t, error_type e) noexcept
+    constexpr script_result(bad_script_result_t, error_type e) noexcept
     {
         if(helper::has_value(e)) [[unlikely]]
             e = helper::bad_status;
         m_status = e;
     }
 
-    explicit script_result(T& val, error_type e = helper::good_status) noexcept
+    explicit constexpr script_result(T& val, error_type e = helper::good_status) noexcept
         : m_ptr(std::addressof(val))
     {
         if(!helper::has_value(e)) [[unlikely]]
@@ -678,12 +679,12 @@ public:
         m_status = e;
     }
 
-    script_result(const script_result& other) noexcept = default;
+    constexpr script_result(const script_result& other) noexcept = default;
 
     script_result& operator=(const script_result& other) noexcept = default;
 
     template <typename Arg>
-    script_result(
+    constexpr script_result(
         std::piecewise_construct_t,
         std::tuple<Arg> arg,
         std::tuple<error_type> status
@@ -693,24 +694,24 @@ public:
     {}
 
     [[nodiscard]]
-    bool has_value() const noexcept
+    constexpr bool has_value() const noexcept
     {
         return helper::has_value(m_status);
     }
 
-    explicit operator bool() const noexcept
+    explicit constexpr operator bool() const noexcept
     {
         return has_value();
     }
 
-    T& operator*() const noexcept
+    constexpr T& operator*() const noexcept
     {
         ASBIND20_ASSERT(*this);
         return *m_ptr;
     }
 
     [[nodiscard]]
-    error_type error() const noexcept
+    constexpr error_type error() const noexcept
     {
         return m_status;
     }
@@ -721,7 +722,7 @@ public:
         return helper::error_description(m_status);
     }
 
-    T& value() const
+    constexpr T& value() const
     {
         if(!has_value())
             my_base::throw_bad_access(m_status);
@@ -729,13 +730,13 @@ public:
     }
 
     template <typename U>
-    T value_or(U&& alt) const
+    constexpr T value_or(U&& alt) const
     {
         return has_value() ? *m_ptr : std::forward<U>(alt);
     }
 
     template <typename F>
-    auto transform(F&& f) const
+    constexpr auto transform(F&& f) const
     {
         using val_t = std::remove_cvref_t<std::invoke_result_t<F, T&>>;
         if(!has_value())
@@ -761,7 +762,7 @@ public:
     }
 
     template <typename F>
-    auto and_then(F&& f) const
+    constexpr auto and_then(F&& f) const
     {
         using ret_t = std::remove_cvref_t<std::invoke_result_t<F, T&>>;
         if(!has_value())
@@ -770,14 +771,14 @@ public:
     }
 
     template <typename F>
-    auto or_else(F&& f) const
+    constexpr auto or_else(F&& f) const
     {
         if(has_value())
             return *this;
         return std::invoke(std::forward<F>(f), error());
     }
 
-    void swap(script_result& other) noexcept
+    constexpr void swap(script_result& other) noexcept
     {
         if(this == &other)
             return;
@@ -809,16 +810,16 @@ public:
     template <typename U>
     using rebind = script_result<U, Policy>;
 
-    script_result() noexcept
+    constexpr script_result() noexcept
         : m_status(helper::good_status)
     {}
 
-    script_result(const script_result&) noexcept = default;
+    constexpr script_result(const script_result&) noexcept = default;
 
     script_result& operator=(const script_result&) noexcept = default;
     script_result& operator=(script_result&&) noexcept = default;
 
-    script_result(bad_script_result_t, error_type e) noexcept
+    constexpr script_result(bad_script_result_t, error_type e) noexcept
     {
         // The error status shouldn't have value for this constructor
         if(helper::has_value(e)) [[unlikely]]
@@ -827,7 +828,7 @@ public:
     }
 
     // For consistency with the general version
-    script_result(
+    constexpr script_result(
         std::piecewise_construct_t,
         std::tuple<> args,
         std::tuple<error_type> status
@@ -838,39 +839,39 @@ public:
     }
 
     // For consistency with the general version
-    explicit script_result(error_type status) noexcept
+    explicit constexpr script_result(error_type status) noexcept
         : m_status(status)
     {}
 
     [[nodiscard]]
-    bool has_value() const noexcept
+    constexpr bool has_value() const noexcept
     {
         return helper::has_value(m_status);
     }
 
-    explicit operator bool() const noexcept
+    explicit constexpr operator bool() const noexcept
     {
         return has_value();
     }
 
-    void emplace_value() noexcept
+    constexpr void emplace_value() noexcept
     {
         m_status = helper::good_status;
     }
 
-    void operator*() const noexcept
+    constexpr void operator*() const noexcept
     {
         ASBIND20_ASSERT(has_value());
     }
 
-    void value() const
+    constexpr void value() const
     {
         if(!has_value()) [[unlikely]]
             my_base::throw_bad_access(m_status);
     }
 
     [[nodiscard]]
-    error_type error() const noexcept
+    constexpr error_type error() const noexcept
     {
         return m_status;
     }
@@ -882,7 +883,7 @@ public:
     }
 
     template <typename F>
-    auto transform(F&& f) const
+    constexpr auto transform(F&& f) const
     {
         using val_t = std::remove_cvref_t<std::invoke_result_t<F>>;
         if(!has_value())
@@ -908,7 +909,7 @@ public:
     }
 
     template <typename F>
-    auto and_then(F&& f) const
+    constexpr auto and_then(F&& f) const
     {
         using ret_t = std::remove_cvref_t<std::invoke_result_t<F>>;
         if(!has_value())
@@ -917,14 +918,14 @@ public:
     }
 
     template <typename F>
-    auto or_else(F&& f) const
+    constexpr auto or_else(F&& f) const
     {
         if(has_value())
             return *this;
         return std::invoke(std::forward<F>(f), error());
     }
 
-    void swap(script_result& other) noexcept
+    constexpr void swap(script_result& other) noexcept
     {
         if(this == &other)
             return;
@@ -938,7 +939,7 @@ public:
 };
 
 template <typename T, script_result_policy Policy>
-void swap(
+constexpr void swap(
     script_result<T, Policy>& lhs,
     script_result<T, Policy>& rhs
 ) noexcept(noexcept(lhs.swap(rhs)))
@@ -966,7 +967,7 @@ inline constexpr bool is_script_result_v = is_script_result<T>::value;
 
 template <typename T1, typename T2, script_result_policy Policy>
 requires(detail::check_op_eq<T1, T2>)
-bool operator==(
+constexpr bool operator==(
     const script_result<T1, Policy>& lhs,
     const script_result<T2, Policy>& rhs
 ) noexcept(noexcept(std::declval<T1>() == std::declval<T2>()))
@@ -985,7 +986,7 @@ bool operator==(
 
 template <typename T1, typename T2, script_result_policy Policy>
 requires(detail::check_op_cmp<T1, T2>)
-std::partial_ordering operator<=>(
+constexpr std::partial_ordering operator<=>(
     const script_result<T1, Policy>& lhs,
     const script_result<T2, Policy>& rhs
 )

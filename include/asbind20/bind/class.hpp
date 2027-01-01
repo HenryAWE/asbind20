@@ -1190,7 +1190,7 @@ public:
     }
 
     [[nodiscard]]
-    const std::string& get_name() const noexcept
+    constexpr const std::string& get_name() const noexcept
     {
         return m_name;
     }
@@ -1565,7 +1565,7 @@ protected:
 
     // opCmp needs special logic to translate the result of operator<=> from C++
 
-    std::string decl_opCmp() const
+    constexpr std::string decl_opCmp() const
     {
         return string_concat("int opCmp(const ", m_name, "&in) const");
     }
@@ -3931,7 +3931,7 @@ public:
     }
 
 private:
-    std::string decl_copy_ctor() const
+    constexpr std::string decl_copy_ctor() const
     {
         return string_concat("void f(const ", get_name(), "&in)");
     }
@@ -4745,7 +4745,7 @@ public:
     using my_base::get_name;
 
 private:
-    std::string decl_factory(std::string_view params) const
+    constexpr std::string decl_factory(std::string_view params) const
     {
         if constexpr(Template)
         {
@@ -4761,7 +4761,7 @@ private:
         }
     }
 
-    std::string decl_factory(std::string_view params, use_explicit_t) const
+    constexpr std::string decl_factory(std::string_view params, use_explicit_t) const
     {
         if constexpr(Template)
         {
@@ -4777,7 +4777,7 @@ private:
         }
     }
 
-    std::string decl_factory(std::string_view params, bool explicit_) const
+    constexpr std::string decl_factory(std::string_view params, bool explicit_) const
     {
         return explicit_ ?
                    decl_factory(params, use_explicit) :
@@ -5566,7 +5566,7 @@ public:
     }
 
 private:
-    std::string decl_copy_factory() const
+    constexpr std::string decl_copy_factory() const
     {
         return string_concat("const ", this->get_name(), "&in");
     }
@@ -5709,7 +5709,7 @@ public:
     }
 
 private:
-    std::string decl_list_factory(std::string_view pattern) const
+    constexpr std::string decl_list_factory(std::string_view pattern) const
     {
         if constexpr(Template)
             return string_concat(get_name(), "@f(int&in,int&in){", pattern, "}");

@@ -273,7 +273,7 @@ namespace meta
      * @tparam Value Enum value
      */
     template <auto Value>
-    auto fixed_string_enum_name_of() noexcept
+    constexpr auto fixed_string_enum_name_of() noexcept
     {
         constexpr std::string_view name_view = enum_name_of<Value>();
         constexpr std::size_t size = name_view.size();

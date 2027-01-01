@@ -3,12 +3,10 @@
 
 #include <span>
 #include "../detail/config.hpp"
-#include "../io/fmtlib.hpp"
-#ifndef ASBIND20_HAS_FORMAT_LIBRARY
-#    include <ostream>
-#    include <streambuf>
-#    include <iomanip>
-#endif
+#include <cmath>
+#include <ostream>
+#include <streambuf>
+#include <iomanip>
 #include <charconv>
 #include <iterator>
 #include <utility>
@@ -39,149 +37,6 @@ inline bytecode_span get_bytecode(function_pointer f)
 // asBC_* macros have C-style cast in their implementation
 #    pragma GCC diagnostic ignored "-Wold-style-cast"
 #endif
-
-#ifdef ASBIND20_HAS_FORMAT_LIBRARY
-
-template <typename OutputIt>
-std::pair<OutputIt, int> dump_single_bytecode(
-    OutputIt out, const AS_NAMESPACE_QUALIFIER asDWORD* bc
-)
-{
-#    if defined(__GNUC__) || defined(__clang__)
-#        pragma GCC diagnostic push
-    // asBC_* macros have C-style cast in their implementation
-#        pragma GCC diagnostic ignored "-Wold-style-cast"
-#    endif
-
-    if(!bc) [[unlikely]]
-        return {std::move(out), 0};
-
-#    ifdef AS_USE_NAMESPACE
-    // Workaround for macros
-    // See: https://github.com/anjo76/angelscript/issues/36
-    using namespace AngelScript;
-#    endif
-
-    const auto c = *reinterpret_cast<const asBYTE*>(bc);
-    auto& info = asBCInfo[c];
-
-    std::string_view name = info.name;
-    switch(info.type)
-    {
-    default:
-    case asBCTYPE_NO_ARG:
-        out = std::copy(
-            name.cbegin(), name.cend(), out
-        );
-        break;
-
-    case asBCTYPE_W_ARG:
-        out = io::fmtlib::format_to(
-            out, "{:<8} {}", name, asBC_WORDARG0(bc)
-        );
-        break;
-
-    case asBCTYPE_wW_ARG:
-    case asBCTYPE_rW_ARG:
-        out = io::fmtlib::format_to(
-            out, "{:<8} v{}", name, asBC_WORDARG0(bc)
-        );
-        break;
-
-    case asBCTYPE_wW_rW_ARG:
-    case asBCTYPE_rW_rW_ARG:
-        out = io::fmtlib::format_to(
-            out, "{:<8s} v{}, v{}", name, asBC_WORDARG0(bc), asBC_WORDARG1(bc)
-        );
-        break;
-
-    case asBCTYPE_wW_W_ARG:
-        out = io::fmtlib::format_to(
-            out, "{:<8s} v{}, {}", name, asBC_WORDARG0(bc), asBC_WORDARG1(bc)
-        );
-        break;
-
-    case asBCTYPE_wW_rW_DW_ARG:
-    case asBCTYPE_rW_W_DW_ARG:
-        switch(c)
-        {
-        case asBC_ADDIf:
-        case asBC_SUBIf:
-        case asBC_MULIf:
-            out = io::fmtlib::format_to(
-                out, "{:<8s} v{}, {}, {:f}", name, asBC_WORDARG0(bc), asBC_WORDARG1(bc), asBC_FLOATARG(bc)
-            );
-            break;
-        default:
-            out = io::fmtlib::format_to(
-                out, "{:<8s} v{}, {}, {}", name, asBC_WORDARG0(bc), asBC_WORDARG1(bc), asBC_INTARG(bc)
-            );
-            break;
-        }
-        break;
-
-    case asBCTYPE_rW_DW_ARG:
-    case asBCTYPE_wW_DW_ARG:
-    case asBCTYPE_W_DW_ARG:
-        if(c == asBC_SetV1)
-        {
-            out = io::fmtlib::format_to(
-                out,
-                "{:<8s} v{}, {:#x}",
-                name,
-                asBC_WORDARG0(bc),
-                static_cast<asBYTE>(asBC_DWORDARG(bc))
-            );
-        }
-        else if(c == asBC_SetV2)
-        {
-            out = io::fmtlib::format_to(
-                out,
-                "{:<8s} v{}, {:#x}",
-                name,
-                asBC_WORDARG0(bc),
-                static_cast<asWORD>(asBC_DWORDARG(bc))
-            );
-        }
-        else if(c == asBC_SetV4)
-        {
-            out = io::fmtlib::format_to(
-                out,
-                "{:<8s} v{}, {:#x} (i:{}, f:{})",
-                name,
-                asBC_WORDARG0(bc),
-                static_cast<asUINT>(asBC_DWORDARG(bc)),
-                asBC_INTARG(bc),
-                asBC_FLOATARG(bc)
-            );
-        }
-        else if(c == asBC_CMPIf)
-        {
-            out = io::fmtlib::format_to(
-                out, " {:<8s} v{}, {:f}", name, asBC_WORDARG0(bc), asBC_FLOATARG(bc)
-            );
-        }
-        else
-        {
-            out = io::fmtlib::format_to(
-                out,
-                "{:<8s} v{}, {}",
-                name,
-                asBC_WORDARG0(bc),
-                static_cast<asUINT>(asBC_DWORDARG(bc))
-            );
-        }
-        break;
-    }
-
-#    if defined(__GNUC__) || defined(__clang__)
-#        pragma GCC diagnostic pop
-#    endif
-
-    return {std::move(out), asBCTypeSize[info.type]};
-}
-
-#else
 
 namespace detail
 {
@@ -219,8 +74,6 @@ std::pair<OutputIt, int> dump_single_bytecode(
     OutputIt out, const AS_NAMESPACE_QUALIFIER asDWORD* bc
 )
 {
-    // ostream version for compatibility with the standard libraries
-    // which don't provide <format> yet
     if(!bc) [[unlikely]]
         return {std::move(out), 0};
     detail::dump_bc_stream<OutputIt> dump_buf(std::move(out));
@@ -240,8 +93,7 @@ std::pair<OutputIt, int> dump_single_bytecode(
     // Buffer for the floating point formatting
     char fp_buf[64];
 
-    // Print the name of the instruction, with the same padding as
-    // the std::format version, i.e. "{:<8s}"
+    // Print the name of the instruction, with the padding "{:<8s}"
     auto put_name = [&]() -> std::ostream&
     {
         return os << std::left << std::setw(8) << std::setfill(' ') << name;
@@ -332,8 +184,7 @@ std::pair<OutputIt, int> dump_single_bytecode(
     case asBCTYPE_W_DW_ARG:
         if(c == asBC_CMPIf)
         {
-            // NOTE: The leading space is intentional for keeping
-            // the output identical to the std::format version
+            // NOTE: The leading space is intentional
             os << ' ';
             put_name() << " v" << asBC_WORDARG0(bc) << ", ";
             put_float(asBC_FLOATARG(bc));
@@ -366,8 +217,6 @@ std::pair<OutputIt, int> dump_single_bytecode(
 
     return {dump_buf.out(), asBCTypeSize[info.type]};
 }
-
-#endif
 
 #if defined(__GNUC__) || defined(__clang__)
 #    pragma GCC diagnostic pop

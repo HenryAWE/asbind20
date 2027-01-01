@@ -268,7 +268,7 @@ namespace detail
         return deduce_method_callconv<Class, function_type>();
     }
 
-    inline std::string generate_member_funcdef(
+    constexpr std::string generate_member_funcdef(
         std::string_view type, std::string_view funcdef
     )
     {
@@ -328,7 +328,7 @@ public:
     engine_ref_holder& operator=(const engine_ref_holder&) noexcept = default;
 
     [[nodiscard]]
-    engine_pointer get_engine() const noexcept
+    constexpr engine_pointer get_engine() const noexcept
     {
         return m_engine;
     }
@@ -373,13 +373,13 @@ protected:
 
 public:
     [[nodiscard]]
-    Listener& get_listener() noexcept
+    constexpr Listener& get_listener() noexcept
     {
         return m_listener;
     }
 
     [[nodiscard]]
-    const Listener& get_listener() const noexcept
+    constexpr const Listener& get_listener() const noexcept
     {
         return m_listener;
     }

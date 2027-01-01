@@ -13,15 +13,15 @@ class tokenize_view : public detail::view_interface<tokenize_view>
 {
 public:
     tokenize_view() = delete;
-    tokenize_view(const tokenize_view&) = default;
+    constexpr tokenize_view(const tokenize_view&) = default;
 
-    tokenize_view(
+    constexpr tokenize_view(
         const_engine_pointer engine,
         std::string_view code
     ) noexcept
         : m_engine(engine), m_sv(code) {}
 
-    tokenize_view(
+    constexpr tokenize_view(
         const_engine_reference engine,
         std::string_view code
     )
@@ -29,7 +29,7 @@ public:
     {}
 
     template <script_engine_pointer_like Engine>
-    tokenize_view(
+    constexpr tokenize_view(
         const Engine& engine,
         std::string_view code
     )
@@ -58,25 +58,25 @@ public:
         using size_type = std::size_t;
         using difference_type = std::ptrdiff_t;
 
-        iterator() = default;
+        constexpr iterator() = default;
 
-        explicit operator bool() const noexcept
+        explicit constexpr operator bool() const noexcept
         {
             return m_view != nullptr;
         }
 
-        bool operator==(const iterator& rhs) const noexcept
+        constexpr bool operator==(const iterator& rhs) const noexcept
         {
             ASBIND20_ASSERT(this->m_view == rhs.m_view);
             return this->m_offset == rhs.m_offset;
         }
 
-        friend bool operator==(const iterator& lhs, sentinel) noexcept
+        friend constexpr bool operator==(const iterator& lhs, sentinel) noexcept
         {
             return lhs.at_sentinel();
         }
 
-        friend bool operator==(sentinel, const iterator& rhs) noexcept
+        friend constexpr bool operator==(sentinel, const iterator& rhs) noexcept
         {
             return rhs.at_sentinel();
         }
@@ -94,7 +94,7 @@ public:
             return tmp;
         }
 
-        const value_type& operator*() const noexcept
+        constexpr const value_type& operator*() const noexcept
         {
             return m_cache;
         }
@@ -104,7 +104,7 @@ public:
         std::size_t m_offset = 0;
         value_type m_cache{AS_NAMESPACE_QUALIFIER asTC_UNKNOWN, {}};
 
-        bool at_sentinel() const noexcept
+        constexpr bool at_sentinel() const noexcept
         {
             if(m_view == nullptr) [[unlikely]]
                 return true;
@@ -133,7 +133,7 @@ public:
     };
 
     [[nodiscard]]
-    bool empty() const noexcept
+    constexpr bool empty() const noexcept
     {
         if(m_engine == nullptr) [[unlikely]]
             return true;
@@ -145,13 +145,13 @@ public:
         return iterator(m_engine == nullptr ? nullptr : this);
     }
 
-    static sentinel end() noexcept
+    static constexpr sentinel end() noexcept
     {
         return {};
     }
 
     [[nodiscard]]
-    const_engine_pointer get_engine() const noexcept
+    constexpr const_engine_pointer get_engine() const noexcept
     {
         return m_engine;
     }
@@ -167,7 +167,7 @@ namespace views
     {
         struct tokenize_t
         {
-            tokenize_view operator()(
+            constexpr tokenize_view operator()(
                 const_engine_pointer engine,
                 std::string_view code
             ) const
@@ -175,7 +175,7 @@ namespace views
                 return tokenize_view(engine, code);
             }
 
-            tokenize_view operator()(
+            constexpr tokenize_view operator()(
                 const_engine_reference engine,
                 std::string_view code
             ) const
@@ -187,15 +187,15 @@ namespace views
             {
             public:
                 proxy() = delete;
-                proxy(const proxy&) = default;
+                constexpr proxy(const proxy&) = default;
 
-                explicit proxy(const_engine_pointer engine) noexcept
+                explicit constexpr proxy(const_engine_pointer engine) noexcept
                     : m_engine(engine)
                 {}
 
                 template <std::ranges::contiguous_range R>
                 requires(std::same_as<std::ranges::range_value_t<R>, char>)
-                friend tokenize_view operator|(R&& lhs, const proxy& rhs)
+                friend constexpr tokenize_view operator|(R&& lhs, const proxy& rhs)
                 {
                     return tokenize_view(
                         rhs.m_engine,
@@ -209,14 +209,14 @@ namespace views
                 const_engine_pointer m_engine;
             };
 
-            proxy operator()(
+            constexpr proxy operator()(
                 const_engine_pointer engine
             ) const noexcept
             {
                 return proxy(engine);
             }
 
-            proxy operator()(
+            constexpr proxy operator()(
                 const_engine_reference engine
             ) const noexcept
             {
@@ -224,7 +224,7 @@ namespace views
             }
 
             template <script_engine_pointer_like Engine>
-            proxy operator()(
+            constexpr proxy operator()(
                 const Engine& engine
             ) const noexcept
             {
