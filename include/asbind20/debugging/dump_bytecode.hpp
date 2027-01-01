@@ -3,6 +3,7 @@
 
 #include <span>
 #include "../detail/config.hpp"
+#include <cmath>
 #include <ostream>
 #include <streambuf>
 #include <iomanip>

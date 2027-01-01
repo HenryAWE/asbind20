@@ -10,6 +10,7 @@
 #pragma once
 
 #include <string>
+#include <string_view>
 #include "../fwd.hpp"
 
 namespace asbind20
