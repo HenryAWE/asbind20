@@ -62,6 +62,11 @@ When asbind20 is added to a CMake project, the ``asbind_use_fmtlib`` option
     then stay formattable with ``std::format`` and are not formattable with
     ``fmt::format``.
 
+To prevent asbind20 from registering its ``std::formatter`` specializations
+while keeping the ``<format>`` backend for internal formatting, define
+``ASBIND20_CONFIG_NO_STD_FORMATTER`` before including asbind20 headers.
+See :doc:`configuration` for all configuration macros.
+
 If neither backend is available, asbind20 still builds: ``to_string`` and
 ``to_wstring`` fall back to ``std::to_string``-based output, and no formatter
 specializations are registered.

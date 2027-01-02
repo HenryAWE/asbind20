@@ -11,6 +11,9 @@ Prerequisites
 If the compiler and standard library support newer features like C++23,
 asbind20 will enable support for them.
 
+Compile-time configuration macros and custom exception handling are described
+in :doc:`configuration`.
+
 There is a nightly build script in asbind20's CI,
 testing its compatibility with `the latest WIP version of AngelScript <https://www.angelcode.com/angelscript/wip.php>`_.
 If you are using a WIP version of AS for the newest features or fixes,

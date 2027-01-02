@@ -47,6 +47,7 @@ Contents:
   :caption: Getting Started
 
   start
+  configuration
 
 .. toctree::
   :maxdepth: 2
