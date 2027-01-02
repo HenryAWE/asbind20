@@ -490,4 +490,19 @@ script_invoke_result<R> script_invoke(
 /// @}
 } // namespace asbind20
 
+template <>
+struct std::hash<asbind20::script_function<void>> :
+    std::hash<asbind20::shared_script_object_interface<asbind20::function_pointer>>
+{};
+
+template <typename R, typename... Args>
+struct std::hash<asbind20::script_function<R(Args...)>> :
+    std::hash<asbind20::shared_script_object_interface<asbind20::function_pointer>>
+{};
+
+template <typename R, typename... Args>
+struct std::hash<asbind20::script_method<R(Args...)>> :
+    std::hash<asbind20::shared_script_object_interface<asbind20::function_pointer>>
+{};
+
 #endif
