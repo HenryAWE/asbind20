@@ -4,7 +4,11 @@ option(asbind_dev_warning_as_error "Treat warnings as errors in development buil
 mark_as_advanced(asbind_dev_warning_as_error)
 
 aux_source_directory(src shared_test_lib_src)
-add_library(shared_test_lib STATIC ${shared_test_lib_src})
+# Keep this an OBJECT library: the sanitizer report hooks in
+# src/sanitizer_integration.cpp are only referenced by the sanitizer runtime
+# and would not be extracted from a static archive, so their object files
+# must be linked unconditionally.
+add_library(shared_test_lib OBJECT ${shared_test_lib_src})
 target_compile_definitions(shared_test_lib PUBLIC ASBIND20_CUSTOM_ON_EXCEPTION=1)
 target_link_libraries(shared_test_lib PUBLIC asbind20 GTest::gtest GTest::gmock GTest::gtest_main)
 # Enable warnings for development

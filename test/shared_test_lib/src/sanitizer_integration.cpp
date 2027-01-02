@@ -1,20 +1,18 @@
-#pragma once
-
-#include <gtest/gtest.h>
+#include <asbind_test/framework.hpp>
 
 extern "C"
 {
-inline void __ubsan_on_report()
+void __ubsan_on_report()
 {
     FAIL() << "Encountered an undefined behavior sanitizer error";
 }
 
-inline void __asan_on_error()
+void __asan_on_error()
 {
     FAIL() << "Encountered an address sanitizer error";
 }
 
-inline void __tsan_on_report()
+void __tsan_on_report()
 {
     FAIL() << "Encountered a thread sanitizer error";
 }

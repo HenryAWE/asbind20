@@ -7,7 +7,6 @@
 
 // IWYU pragma: begin_exports
 
-#include "sanitizer_integration.inl"
 #include "assertion.hpp"
 #include "std_string.hpp"
 #include "test_exceptions.hpp"
