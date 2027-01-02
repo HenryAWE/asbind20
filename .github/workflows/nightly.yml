@@ -57,7 +57,7 @@ jobs:
         run: ctest --output-on-failure
 
       - name: Benchmark
-        working-directory: ${{github.workspace}}/build/bench
+        working-directory: ${{github.workspace}}/build/test/bench
         run: ${{github.workspace}}/ci/run_benchmarks.sh
 
     ClangFmtLibFromSource:
@@ -113,5 +113,5 @@ jobs:
         run: ctest --output-on-failure
 
       - name: Benchmark
-        working-directory: ${{github.workspace}}/build/bench
+        working-directory: ${{github.workspace}}/build/test/bench
         run: ${{github.workspace}}/ci/run_benchmarks.sh

@@ -63,7 +63,7 @@ jobs:
         run: cmake --install .
 
       - name: Benchmark
-        working-directory: ${{github.workspace}}/build/bench
+        working-directory: ${{github.workspace}}/build/test/bench
         shell: pwsh
         run: ${{github.workspace}}/ci/run_benchmarks.ps1
 
@@ -116,7 +116,7 @@ jobs:
           ctest --output-on-failure
 
       - name: Benchmark
-        working-directory: ${{github.workspace}}/build/bench
+        working-directory: ${{github.workspace}}/build/test/bench
         shell: pwsh
         run: ${{github.workspace}}/ci/run_benchmarks.ps1
 
@@ -176,7 +176,7 @@ jobs:
           build/asbind20_test_install/asbind20_test_install
 
       - name: Benchmark
-        working-directory: ${{github.workspace}}/build/bench
+        working-directory: ${{github.workspace}}/build/test/bench
         run: ${{github.workspace}}/ci/run_benchmarks.sh
 
     Clang:
@@ -235,7 +235,7 @@ jobs:
         run: ctest --output-on-failure
 
       - name: Benchmark
-        working-directory: ${{github.workspace}}/build/bench
+        working-directory: ${{github.workspace}}/build/test/bench
         run: ${{github.workspace}}/ci/run_benchmarks.sh
 
     ClangARM:
@@ -278,7 +278,7 @@ jobs:
         run: ctest --output-on-failure
 
       - name: Benchmark
-        working-directory: ${{github.workspace}}/build/bench
+        working-directory: ${{github.workspace}}/build/test/bench
         run: ${{github.workspace}}/ci/run_benchmarks.sh
 
     Emscripten:
@@ -327,7 +327,7 @@ jobs:
         run: ctest --output-on-failure
 
       - name: Benchmark
-        working-directory: ${{github.workspace}}/build/bench
+        working-directory: ${{github.workspace}}/build/test/bench
         run: ${{github.workspace}}/ci/run_benchmarks.sh --node-js
 
     AppleClang:
@@ -379,7 +379,7 @@ jobs:
         run: ctest --output-on-failure
 
       - name: Benchmark
-        working-directory: ${{github.workspace}}/build/bench
+        working-directory: ${{github.workspace}}/build/test/bench
         run: ${{github.workspace}}/ci/run_benchmarks.sh
 
 

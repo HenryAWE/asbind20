@@ -146,5 +146,5 @@ if(${asbind_build_test})
 endif()
 
 if(${asbind_build_bench})
-    add_subdirectory(bench)
+    add_subdirectory(test/bench)
 endif()
