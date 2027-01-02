@@ -289,8 +289,8 @@ Just put the tag right after the parameter list.
   .. code-block:: c++
 
     // ...
-        .constructor_function("int", &init_by_int, asbind20::call_conv<asCALL_CDECL_OBJFIRST>)
-        .constructor_function("float", &init_by_float, asbind20::call_conv<asCALL_CDECL_OBJLAST>);
+        .constructor_function("int", &init_by_int, asbind20::objfirst)
+        .constructor_function("float", &init_by_float, asbind20::objlast);
 
 List Constructor
 ^^^^^^^^^^^^^^^^
@@ -718,7 +718,7 @@ The type conversion operators can be used to convert types without a conversion 
     {
         operator bool() const;
 
-        explicit operator std::string() const
+        explicit operator std::string() const;
     };
 
 The generated conversion operators will use the expression ``static_cast<T>(val)`` internally.

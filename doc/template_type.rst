@@ -69,7 +69,7 @@ You can directly use the subtype in the method declaration.
 
     using namespace asbind20;
     template_ref_class<script_array>(/* ... */)
-        .method("array_iterator<T> find(const T&in if_handle_then_const value, int start=0, uint n=uint(-1))". /* ... */);
+        .method("array_iterator<T> find(const T&in if_handle_then_const value, int start=0, uint n=uint(-1))", /* ... */);
 
 Callback for Validating Template Instantiations
 ===============================================

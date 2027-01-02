@@ -189,7 +189,7 @@ Policies for the pattern with repeated elements, i.e., containing ``repeat`` in 
     class int_list
     {
     public:
-        int_list<int>(int* ptr, std::size_t count);
+        int_list(int* ptr, std::size_t count);
     };
 
   .. code-block:: c++

@@ -15,7 +15,7 @@ Add the flag ``asOBJ_GC`` to the binding generator to mark the type as garbage c
         engine, "my_value_class", other_flags | asOBJ_GC
     );
     asbind20::ref_class<my_ref_class>(
-        engine, "my_value_class", asOBJ_GC
+        engine, "my_ref_class", asOBJ_GC
     );
 
 GC Behaviours of Reference Types

@@ -120,9 +120,12 @@ Listener API
 .. warning::
     The listener API described in this section is **experimental**. Its interface may change in future releases.
 
-Every binding generator (``value_class``, ``ref_class``, ``global``, ``enum_``, ``interface``) accepts an optional
-``Listener`` template parameter. When an entity is registered, the generator invokes the corresponding callback
-on the listener, passing itself and the value returned from the AngelScript API.
+The binding generators ``value_class``, ``template_value_class``, ``global``, and ``enum_`` accept an optional
+``Listener`` template parameter. The aliases ``ref_class``, ``template_ref_class``, ``interface``, and
+``enum_underlying`` always use the default listener; use the underlying class templates such as
+``basic_ref_class<Class, false, ForceGeneric, Listener>`` or ``basic_interface<Listener>`` directly
+if you need a custom listener for them. When an entity is registered, the generator invokes the corresponding
+callback on the listener, passing itself and the value returned from the AngelScript API.
 
 This allows you to:
 
@@ -181,13 +184,13 @@ Pass the listener as a template parameter and retrieve it with ``get_listener()`
     // listener.recorded_class == ["my_class"]
     // listener.recorded_method == ["foo", "bar"]
 
-Listeners are default-constructed unless you pass an instance to the generator's constructor:
+The listener is default-constructed by the generator. Configure it through ``get_listener()``
+before registering further entities:
 
 .. code-block:: c++
 
-    my_listener pre_conf;
-    // ... configure pre_conf ...
-    global<false, my_listener> g(engine, std::move(pre_conf));
+    global<false, my_listener> g(engine);
+    // ... configure g.get_listener() ...
 
 Appending to existing interface
 -------------------------------

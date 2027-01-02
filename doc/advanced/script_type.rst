@@ -17,7 +17,7 @@ Type Traits for Script Type IDs
 reference, or one of the RAII engine helpers:
 
 .. doxygenfunction:: asbind20::sizeof_script_type(const_engine_pointer, int)
-.. doxygenfunction:: asbind20::sizeof_script_type(const_engine_reference, int)
+.. doxygenfunction:: asbind20::sizeof_script_type(const_engine_reference, script_type_id_type)
 
 Dispatching Function Calls Based on Type IDs
 --------------------------------------------

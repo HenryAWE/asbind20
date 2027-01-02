@@ -255,7 +255,7 @@ Example: implementing reference counting for a garbage-collected script object:
     public:
         void addref()
         {
-            set_gc_flag(false);
+            m_flag = false;
             ++m_counter;
         }
 
@@ -313,7 +313,7 @@ These views wrap an ``asITypeInfo*`` and enumerate its contents:
 
 .. code-block:: c++
 
-    #include <asbind20/ranges.hpp>
+    #include <asbind20/ranges/ranges.hpp>
 
     const asITypeInfo* ti = /* ... */;
 
@@ -364,7 +364,7 @@ Tokenize view
 
 .. code-block:: c++
 
-    #include <asbind20/ranges.hpp>
+    #include <asbind20/ranges/ranges.hpp>
 
     std::string_view code = "int foo = 42;";
     for(auto [tc, sv] : asbind20::ranges::tokenize_view(engine, code)) {
