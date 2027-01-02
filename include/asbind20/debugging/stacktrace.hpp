@@ -242,126 +242,123 @@ std::string to_string(const basic_stacktrace<Allocator>& trace)
     return trace.description();
 }
 
-namespace detail
+// Currently only supports CharT = char,
+// Keep this template argument for future
+template <typename CharT>
+class stacktrace_entry_formatter
 {
-    // Currently only supports CharT = char,
-    // Keep this template argument for future
-    template <typename CharT>
-    class stacktrace_entry_formatter
+public:
+    // Aligned with `std::formatter<std::stacktrace_entry>`:
+    // the format specification is `[[fill]align][width]`
+    template <typename ParseContext>
+    constexpr auto parse(ParseContext& ctx)
     {
-    public:
-        // Aligned with `std::formatter<std::stacktrace_entry>`:
-        // the format specification is `[[fill]align][width]`
-        template <typename ParseContext>
-        constexpr auto parse(ParseContext& ctx)
+        auto it = m_data.parse(ctx);
+        if(it != ctx.end() && *it != '}')
         {
-            auto it = m_data.parse(ctx);
-            if(it != ctx.end() && *it != '}')
-            {
-                io::detail::throw_format_error(
-                    "invalid format specifier for stacktrace_entry"
-                );
-            }
-            return it;
+            io::detail::throw_format_error(
+                "invalid format specifier for stacktrace_entry"
+            );
         }
+        return it;
+    }
 
-        template <typename FormatContext>
-        auto format(
-            const asbind20::debugging::stacktrace_entry& entry,
-            FormatContext& ctx
-        ) const
-        {
-            const std::string text = asbind20::debugging::to_string(entry);
-            return write_padded(text, ctx, ctx.out());
-        }
-
-    private:
-        template <typename FormatContext, typename OutputIt>
-        OutputIt write_padded(
-            const std::string& text,
-            const FormatContext& ctx,
-            OutputIt out
-        ) const
-        {
-            using alignment = typename io::fmtlib::basic_format_data<char>::alignment;
-
-            std::size_t left_padding = 0;
-            std::size_t right_padding = 0;
-
-            if(const std::size_t width = m_data.width(ctx); width > text.size())
-            {
-                const std::size_t padding = width - text.size();
-                switch(m_data.align(alignment::align_left))
-                {
-                case alignment::align_middle:
-                    left_padding = padding / 2;
-                    right_padding = padding - left_padding;
-                    break;
-
-                case alignment::align_right:
-                    left_padding = padding;
-                    break;
-
-                default:
-                case alignment::align_left:
-                    right_padding = padding;
-                    break;
-                }
-            }
-
-            out = std::fill_n(out, left_padding, m_data.fill());
-            out = std::copy(text.begin(), text.end(), out);
-            out = std::fill_n(out, right_padding, m_data.fill());
-            return out;
-        }
-
-        io::fmtlib::basic_format_data<CharT> m_data;
-    };
-
-    // Currently only supports CharT = char,
-    // Keep this template argument for future
-    template <typename Allocator, typename CharT>
-    class basic_stacktrace_formatter
+    template <typename FormatContext>
+    auto format(
+        const asbind20::debugging::stacktrace_entry& entry,
+        FormatContext& ctx
+    ) const
     {
-    public:
-        // Aligned with `std::formatter<std::basic_stacktrace>`:
-        // no format specifier is allowed
-        template <typename ParseContext>
-        constexpr auto parse(ParseContext& ctx)
+        const std::string text = asbind20::debugging::to_string(entry);
+        return write_padded(text, ctx, ctx.out());
+    }
+
+private:
+    template <typename FormatContext, typename OutputIt>
+    OutputIt write_padded(
+        const std::string& text,
+        const FormatContext& ctx,
+        OutputIt out
+    ) const
+    {
+        using alignment = typename io::fmtlib::basic_format_data<char>::alignment;
+
+        std::size_t left_padding = 0;
+        std::size_t right_padding = 0;
+
+        if(const std::size_t width = m_data.width(ctx); width > text.size())
         {
-            auto it = ctx.begin();
-            if(it != ctx.end() && *it != '}')
+            const std::size_t padding = width - text.size();
+            switch(m_data.align(alignment::align_left))
             {
-                io::detail::throw_format_error(
-                    "invalid format specifier for basic_stacktrace"
-                );
+            case alignment::align_middle:
+                left_padding = padding / 2;
+                right_padding = padding - left_padding;
+                break;
+
+            case alignment::align_right:
+                left_padding = padding;
+                break;
+
+            default:
+            case alignment::align_left:
+                right_padding = padding;
+                break;
             }
-            return it;
         }
 
-        template <typename FormatContext>
-        auto format(
-            const asbind20::debugging::basic_stacktrace<Allocator>& trace,
-            FormatContext& ctx
-        ) const
+        out = std::fill_n(out, left_padding, m_data.fill());
+        out = std::copy(text.begin(), text.end(), out);
+        out = std::fill_n(out, right_padding, m_data.fill());
+        return out;
+    }
+
+    io::fmtlib::basic_format_data<CharT> m_data;
+};
+
+// Currently only supports CharT = char,
+// Keep this template argument for future
+template <typename Allocator, typename CharT>
+class basic_stacktrace_formatter
+{
+public:
+    // Aligned with `std::formatter<std::basic_stacktrace>`:
+    // no format specifier is allowed
+    template <typename ParseContext>
+    constexpr auto parse(ParseContext& ctx)
+    {
+        auto it = ctx.begin();
+        if(it != ctx.end() && *it != '}')
         {
-            const std::string text = debugging::to_string(trace);
-            return std::copy(text.begin(), text.end(), ctx.out());
+            io::detail::throw_format_error(
+                "invalid format specifier for basic_stacktrace"
+            );
         }
-    };
-} // namespace detail
+        return it;
+    }
+
+    template <typename FormatContext>
+    auto format(
+        const asbind20::debugging::basic_stacktrace<Allocator>& trace,
+        FormatContext& ctx
+    ) const
+    {
+        const std::string text = debugging::to_string(trace);
+        return std::copy(text.begin(), text.end(), ctx.out());
+    }
+};
 } // namespace asbind20::debugging
 
 #if defined(ASBIND20_FORMATTER_BACKEND_STD) && !defined(ASBIND20_CONFIG_NO_STD_FORMATTER)
 
 template <>
 struct std::formatter<asbind20::debugging::stacktrace_entry> :
-    asbind20::debugging::detail::stacktrace_entry_formatter<char>
+    asbind20::debugging::stacktrace_entry_formatter<char>
 {};
 
 template <typename Allocator>
 struct std::formatter<asbind20::debugging::basic_stacktrace<Allocator>> :
-    asbind20::debugging::detail::basic_stacktrace_formatter<Allocator, char>
+    asbind20::debugging::basic_stacktrace_formatter<Allocator, char>
 {};
 
 #elif defined(ASBIND20_FORMATTER_BACKEND_FMT)
@@ -382,12 +379,12 @@ struct fmt::range_format_kind<
 
 template <>
 struct fmt::formatter<asbind20::debugging::stacktrace_entry> :
-    asbind20::debugging::detail::stacktrace_entry_formatter<char>
+    asbind20::debugging::stacktrace_entry_formatter<char>
 {};
 
 template <typename Allocator>
 struct fmt::formatter<asbind20::debugging::basic_stacktrace<Allocator>> :
-    asbind20::debugging::detail::basic_stacktrace_formatter<Allocator, char>
+    asbind20::debugging::basic_stacktrace_formatter<Allocator, char>
 {};
 
 #endif
