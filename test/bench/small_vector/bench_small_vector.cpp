@@ -46,6 +46,26 @@ using sv_type = small_vector<
     std::allocator<void>>;
 
 constexpr std::size_t pool_size = 8192;
+constexpr std::size_t max_pool_object_size = 256;
+
+// Use one process-wide, maximally aligned pool for all capacities.  A fresh
+// allocation per benchmark made the result depend on the address returned by
+// the allocator (cache-set aliasing), which is not what this benchmark is
+// meant to measure.  Keeping this outside the benchmark template also avoids
+// allocating one pool per <capacity, element-type> instantiation.
+std::byte* get_pool_storage()
+{
+    static std::byte* const pool_storage = []() -> std::byte*
+    {
+        return static_cast<std::byte*>(
+            ::operator new(
+                pool_size * max_pool_object_size,
+                std::align_val_t{64}
+            )
+        );
+    }();
+    return pool_storage;
+}
 
 // Avoid pulling in every capacity for every benchmark body: T only affects
 // the loop, not the container instantiation.
@@ -88,19 +108,9 @@ void BM_push_pool(benchmark::State& state)
 {
     const int n = static_cast<int>(state.range(0));
     using vec = sv_type<C>;
+    static_assert(sizeof(vec) <= max_pool_object_size);
 
-    // Use one process-wide, maximally aligned pool for all capacities.  A
-    // fresh allocation per benchmark made the result depend on the address
-    // returned by the allocator (cache-set aliasing), which is not what this
-    // benchmark is meant to measure.
-    static std::byte* const pool_storage = []() -> std::byte*
-    {
-        constexpr std::size_t max_object_size = 256;
-        return static_cast<std::byte*>(
-            ::operator new(pool_size * max_object_size, std::align_val_t{64})
-        );
-    }();
-    auto* arrays = reinterpret_cast<vec*>(pool_storage);
+    auto* arrays = reinterpret_cast<vec*>(get_pool_storage());
 
     for(auto _ : state)
     {
