@@ -1,0 +1,2 @@
+add_executable(bench_small_vector bench_small_vector.cpp)
+target_link_libraries(bench_small_vector PRIVATE shared_bench_lib)
