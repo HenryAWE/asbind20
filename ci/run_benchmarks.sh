@@ -21,24 +21,20 @@ parse_arguments() {
     done
 }
 
-# Run all executables start with "bench_"
+# Run all executables start with "bench_" (including subdirectories)
 run_executable_benchmarks() {
-    for exe in bench_*; do
-        if [ -x "$exe" ]; then
-            echo "Running benchmark: $exe"
-            ./$exe
-        fi
-    done
+    while IFS= read -r exe; do
+        echo "Running benchmark: $exe"
+        "$exe"
+    done < <(find . -type f -name 'bench_*' -perm -111 | sort)
 }
 
-# Run all files start with "bench_" and end with ".js"
+# Run all files start with "bench_" and end with ".js" (including subdirectories)
 run_nodejs_benchmarks() {
-    for file in bench_*.js; do
-        if [ -f "$file" ]; then
-            echo "Running benchmark: $file"
-            node "$file"
-        fi
-    done
+    while IFS= read -r file; do
+        echo "Running benchmark: $file"
+        node "$file"
+    done < <(find . -type f -name 'bench_*.js' | sort)
 }
 
 parse_arguments "$@"
