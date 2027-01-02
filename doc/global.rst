@@ -46,6 +46,10 @@ you need to use ``overload_cast`` with arguments to choose the function you want
         .function("void func(int, int)", overload_cast<int, int>(&func))
         .function("void func(float)", overload_cast<float>(&func));
 
+The return value of a registered function can be converted to another type or
+discarded with ``fn_tools::map_ret``. See :doc:`Function Wrappers <advanced/function_tools>`
+for details.
+
 Member Function as Global Function
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

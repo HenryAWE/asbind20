@@ -80,6 +80,7 @@ Contents:
   advanced/script_type
   advanced/gc
   advanced/generic
+  advanced/function_tools
   advanced/threading
 
 .. toctree::

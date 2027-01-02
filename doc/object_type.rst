@@ -234,6 +234,8 @@ then the memory needs to be initialized using placement ``new``.
 
 If you already have a function for initializing the class, you can register it by ``.constructor_function``.
 You can also use a lambda to create a constructor function in-place.
+Besides, if you already have a factory function which returns the class instance by value,
+you can adapt it with ``fn_tools::as_ctor_fn``; see :doc:`Function Wrappers <advanced/function_tools>`.
 
 .. code-block:: c++
 
