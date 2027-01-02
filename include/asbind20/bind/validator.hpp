@@ -142,16 +142,20 @@ public:
         using traits = function_traits<Fn>;
         constexpr std::size_t arg_count = traits::arg_count_v;
 
-        if constexpr(CallConv == AS_NAMESPACE_QUALIFIER asCALL_CDECL_OBJFIRST ||
-                     CallConv == AS_NAMESPACE_QUALIFIER asCALL_THISCALL_OBJFIRST)
+        if constexpr(
+            CallConv == AS_NAMESPACE_QUALIFIER asCALL_CDECL_OBJFIRST ||
+            CallConv == AS_NAMESPACE_QUALIFIER asCALL_THISCALL_OBJFIRST
+        )
         {
             if constexpr(arg_count - 1 != sizeof...(Args))
                 return false;
             else
                 return do_match<Fn, arg_count - 1, (arg_count == 1 ? 0 : 1)>();
         }
-        else if constexpr(CallConv == AS_NAMESPACE_QUALIFIER asCALL_CDECL_OBJLAST ||
-                          CallConv == AS_NAMESPACE_QUALIFIER asCALL_THISCALL_OBJLAST)
+        else if constexpr(
+            CallConv == AS_NAMESPACE_QUALIFIER asCALL_CDECL_OBJLAST ||
+            CallConv == AS_NAMESPACE_QUALIFIER asCALL_THISCALL_OBJLAST
+        )
         {
             if constexpr(arg_count - 1 != sizeof...(Args))
                 return false;

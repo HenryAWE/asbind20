@@ -55,7 +55,8 @@ public:
 
     template <script_engine_pointer_like Engine>
     enum_(const Engine& engine, std::string name)
-        : enum_(engine.get(), std::move(name)) {}
+        : enum_(engine.get(), std::move(name))
+    {}
 
     template <bool AppendOnly>
     enum_(appending_t<AppendOnly>, engine_pointer engine, std::string name)

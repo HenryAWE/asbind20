@@ -48,7 +48,8 @@ public:
 
     template <script_engine_pointer_like Engine>
     explicit global(const Engine& engine)
-        : my_base(engine.get()) {}
+        : my_base(engine.get())
+    {}
 
     explicit global(engine_reference engine)
         : global(std::addressof(engine)) {}

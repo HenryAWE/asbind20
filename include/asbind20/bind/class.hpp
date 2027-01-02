@@ -3041,7 +3041,8 @@ public:
     )
         : basic_value_class(
               engine.get(), std::move(name), flags
-          ) {}
+          )
+    {}
 
     template <string_like StringLike>
     basic_value_class(
@@ -3146,7 +3147,8 @@ public:
     )
         : basic_value_class(
               appending_t<true>{}, engine.get(), name
-          ) {}
+          )
+    {}
 
     template <string_like StringLike>
     basic_value_class(
@@ -4584,7 +4586,8 @@ public:
     )
         : basic_ref_class(
               engine.get(), std::move(name), flags
-          ) {}
+          )
+    {}
 
     template <string_like StringLike>
     basic_ref_class(

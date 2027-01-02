@@ -1042,8 +1042,10 @@ private:
                     engine->GCEnumCallback(obj);
                 }
             }
-            else if((flags & AS_NAMESPACE_QUALIFIER asOBJ_VALUE) &&
-                    (flags & AS_NAMESPACE_QUALIFIER asOBJ_GC))
+            else if(
+                (flags & AS_NAMESPACE_QUALIFIER asOBJ_VALUE) &&
+                (flags & AS_NAMESPACE_QUALIFIER asOBJ_GC)
+            )
             {
                 for(auto it = this->m_p_begin; it != this->m_p_end; ++it)
                 {
@@ -1157,6 +1159,7 @@ private:
 #    pragma GCC diagnostic pop
 #endif
 
+    // clang-format off
     // The inline storage must be large enough for every implementation
     static constexpr std::size_t impl_storage_size = std::max({
             sizeof(impl_enum),
@@ -1164,6 +1167,7 @@ private:
             sizeof(impl_primitive<AS_NAMESPACE_QUALIFIER asTYPEID_UINT64>),
             sizeof(impl_primitive<AS_NAMESPACE_QUALIFIER asTYPEID_DOUBLE>)
         });
+    // clang-format on
 
     static_assert(
         impl_storage_size >= sizeof(impl_primitive<AS_NAMESPACE_QUALIFIER asTYPEID_DOUBLE>),

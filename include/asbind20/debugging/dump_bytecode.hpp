@@ -79,11 +79,11 @@ std::pair<OutputIt, int> dump_single_bytecode(
     detail::dump_bc_stream<OutputIt> dump_buf(std::move(out));
     std::ostream os(&dump_buf);
 
-#    ifdef AS_USE_NAMESPACE
+#ifdef AS_USE_NAMESPACE
     // Workaround for macros
     // See: https://github.com/anjo76/angelscript/issues/36
     using namespace AngelScript;
-#    endif
+#endif
 
     const auto c = *reinterpret_cast<const asBYTE*>(bc);
     auto& info = asBCInfo[c];
