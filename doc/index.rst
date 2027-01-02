@@ -53,6 +53,7 @@ Contents:
   :caption: Registering Application Interfaces
 
   object_type
+  template_type
   global
   aux_interface
 
@@ -70,6 +71,7 @@ Contents:
 
   utility
   formatting
+  debugging
 
 .. toctree::
   :maxdepth: 1

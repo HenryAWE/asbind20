@@ -80,6 +80,47 @@ Example code:
         return 0;
     }
 
+Thread Cleanup Guard
+~~~~~~~~~~~~~~~~~~~~
+
+``auto_thread_cleanup`` keeps a thread-local ``thread_cleaner`` object which
+calls ``asThreadCleanup()`` when the thread ends. You can also create a
+``thread_cleaner`` explicitly to clean up at the end of a smaller scope:
+
+.. doxygenstruct:: asbind20::concurrent::thread_cleaner
+  :members:
+  :undoc-members:
+
+Asynchronous Invocation
+~~~~~~~~~~~~~~~~~~~~~~~
+
+``concurrent::async`` wraps ``std::async`` and automatically calls
+``auto_thread_cleanup()`` in the thread which executes the function:
+
+- ``async(std::launch policy, f, args...)`` uses the given launch policy.
+- ``async(f, args...)`` uses
+  ``std::launch::async | std::launch::deferred``, letting the implementation
+  choose whether to run the function on a new thread or deferred. Pass
+  ``std::launch::async`` explicitly if a new thread is required.
+
+.. code-block:: c++
+
+    #include <asbind20/asbind.hpp>
+    #include <asbind20/concurrent/threading.hpp>
+
+    auto future = asbind20::concurrent::async(
+        std::launch::async,
+        [&engine, f]()
+        {
+            asbind20::request_context ctx(engine);
+            return asbind20::script_invoke<int>(ctx, f, 21).value();
+        }
+    );
+    int result = future.get();
+
+Make sure ``concurrent::prepare_multithread()`` has been called before creating
+any script engine, as shown in the example above.
+
 Locks
 -----
 

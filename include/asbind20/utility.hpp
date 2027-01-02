@@ -1298,6 +1298,18 @@ module_pointer create_module(
 
 #ifdef ASBIND20_HAS_GET_MESSAGE_CALLBACK
 
+/**
+ * @brief RAII guard which saves and restores the message callback of an engine
+ *
+ * The current message callback is saved on construction and restored when the
+ * guard goes out of scope. If no message callback was set before, the callback
+ * will be cleared on destruction.
+ *
+ * This requires AngelScript 2.38 or newer, which provides
+ * `asIScriptEngine::GetMessageCallback()`.
+ *
+ * @note The guard is non-copyable and non-movable.
+ */
 class message_callback_guard
 {
 public:

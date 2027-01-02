@@ -875,9 +875,5 @@ The methods for the instance will then be adapted to this subtype,
 so that the correct handling of parameters and return types will be applied.
 
 It is quite complex to implement a template class for AngelScript,
-so they are described on a separate page.
-
-.. toctree::
-  :maxdepth: 2
-
-  template_type
+so they are described on the :doc:`Registering Template Types <template_type>`
+page.

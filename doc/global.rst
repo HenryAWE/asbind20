@@ -189,6 +189,31 @@ A member function can also be used as a message callback.
 
 See `AngelScript documentation <https://www.angelcode.com/angelscript/sdk/docs/manual/doc_compile_script.html#doc_compile_script_msg>`_ for details.
 
+Message Callback Guard
+~~~~~~~~~~~~~~~~~~~~~~
+
+When message callback needs to be temporarily replaced, use ``message_callback_guard``
+to save the current callback and restore it when the guard goes out of scope.
+The guard is available when AngelScript 2.38 or newer is used, whose engine provides
+``GetMessageCallback()``.
+
+.. doxygenclass:: asbind20::message_callback_guard
+  :members:
+  :undoc-members:
+
+.. code-block:: c++
+
+    {
+        asbind20::message_callback_guard guard(engine);
+
+        asbind20::set_message_callback(engine, &another_callback, &data);
+
+        // ... compile or run scripts ...
+    } // The previous message callback is restored here
+
+Calling ``release()`` on the guard prevents it from restoring the previous
+callback.
+
 .. _formatted-logging:
 
 Formatted Logging
@@ -196,11 +221,15 @@ Formatted Logging
 
 Formatted logging helpers are available when a formatting backend is selected:
 the standard library ``<format>`` or the optional `{fmt} <https://fmt.dev/>`_ one.
-See :doc:`Formatting Backends <formatting>` for how to choose a backend.
+See :doc:`Formatting Backends <formatting>` for how to choose a backend, and
+:doc:`Debugging Tools <debugging>` for the full API reference.
 
 .. code-block:: c++
 
     #include <asbind20/debugging/logging.hpp>
+
+    asbind20::request_context ctx(engine);
+    auto location = asbind20::debugging::script_source_location::from_context(ctx, 0);
 
     asbind20::debugging::logging::info(
         engine, location, "Loaded {} modules", module_count

@@ -17,6 +17,13 @@
 
 namespace asbind20::concurrent
 {
+/**
+ * @brief RAII guard which calls `asThreadCleanup()` when destroyed
+ *
+ * This can be used to clean up thread-local AngelScript data at the end of a
+ * scope. When the cleanup function fails, the destructor throws
+ * `std::system_error`.
+ */
 struct thread_cleaner
 {
     thread_cleaner() = default;
@@ -83,6 +90,17 @@ inline void prepare_multithread(
     static helper_t helper{external_mgr};
 }
 
+/**
+ * @brief Invoke a function asynchronously with thread cleanup enabled
+ *
+ * This wraps `std::async` and calls `auto_thread_cleanup()` in the thread
+ * which executes `f`.
+ *
+ * @param policy Launch policy passed to `std::async`
+ * @param f Function to invoke
+ * @param args Arguments passed to `f`
+ * @return Future of the result of `f`
+ */
 template <typename F, typename... Args>
 auto async(std::launch policy, F&& f, Args&&... args)
 {
@@ -97,6 +115,16 @@ auto async(std::launch policy, F&& f, Args&&... args)
     );
 }
 
+/**
+ * @brief Invoke a function asynchronously with thread cleanup enabled
+ *
+ * This is equivalent to `async(std::launch::async | std::launch::deferred, f, args...)`.
+ * If a new thread must be used, pass `std::launch::async` explicitly.
+ *
+ * @param f Function to invoke
+ * @param args Arguments passed to `f`
+ * @return Future of the result of `f`
+ */
 template <typename F, typename... Args>
 auto async(F&& f, Args&&... args)
 {

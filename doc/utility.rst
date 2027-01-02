@@ -145,6 +145,12 @@ takes that reference over instead of adding a new one:
 IO Helpers
 ==========
 
+The bytecode helpers in this section are provided by ``<asbind20/io/stream.hpp>``,
+which is included by ``<asbind20/asbind.hpp>``.
+The script section loading helpers are provided by ``<asbind20/io/section.hpp>``,
+which is not included by ``<asbind20/asbind.hpp>`` and must be included
+explicitly.
+
 .. doxygengroup:: ByteCode
 
 .. doxygenstruct:: asbind20::io::load_byte_code_result
@@ -156,6 +162,41 @@ Loading Script Sections
 
 .. doxygenfunction:: asbind20::io::load_string(module_pointer, cstring_ref, std::string_view, int)
 .. doxygenfunction:: asbind20::io::load_file(module_pointer, const std::filesystem::path &, std::ios_base::openmode)
+
+Script Enum Names
+-----------------
+
+``<asbind20/io/script_enum_io.hpp>`` provides ``asbind20::io::enum_names_map``
+for looking up the names and numeric values of a registered script enum.
+
+.. doxygenclass:: asbind20::io::enum_names_map
+  :members:
+  :undoc-members:
+
+Example:
+
+.. code-block:: c++
+
+    #include <asbind20/io/script_enum_io.hpp>
+
+    asITypeInfo* ti = /* type information of an enum */;
+    asbind20::io::enum_names_map names(ti);
+
+    auto key = static_cast<asbind20::script_enum_value_type>(my_enum::A);
+    auto text = names.description(key);
+
+    if(names.is_ambiguous(key))
+    {
+        // More than one name maps to the same value
+    }
+
+The map is a multimap: an enum value can have multiple names (aliases).
+``find_first`` returns the first declared name, while ``is_ambiguous`` and
+``count`` report whether multiple names exist for a value.
+``copy_description_to`` writes the description to an output iterator.
+When a value has no registered name, ``description`` falls back to
+``TypeName(value)`` (or just the number if the type name is unavailable).
+Iterating over the map yields ``(value, name)`` pairs.
 
 
 Miscellaneous Utilities
@@ -445,24 +486,6 @@ Global Variables
 Debugging
 =========
 
-.. doxygenfunction:: asbind20::debugging::get_function_section_name(const_function_pointer)
-
-GC Statistics
--------------
-
-.. doxygenstruct:: asbind20::debugging::gc_statistics
-  :members:
-  :undoc-members:
-.. doxygenfunction:: asbind20::debugging::get_gc_statistics(const_engine_pointer)
-
-String Extraction
------------------
-
-Tools for extracting a string from script without knowing its underlying type.
-
-The result is an alias of ``asbind20::script_result<std::string>``, so the returned
-value can be inspected in the same way as any other script invocation result.
-
-.. doxygentypedef:: asbind20::debugging::extract_string_result
-
-.. doxygenfunction:: asbind20::debugging::extract_string(const_string_factory_pointer, const void*)
+Debugging helpers (source locations, GC statistics, string extraction,
+bytecode dumping, stack traces and formatted logging) are documented in
+:doc:`debugging`.

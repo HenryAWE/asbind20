@@ -32,6 +32,10 @@ CMake Options for Development
   * - ``asbind_prefer_system_bench``
     - Prefer system-installed Google Benchmark over fetching from GitHub. |br|
       This option only has effect when ``asbind_build_bench`` is ``ON``.
+  * - ``asbind_use_fmtlib``
+    - Use `{fmt} <https://fmt.dev/>`_ instead of ``<format>`` for the formatting APIs. |br|
+      This defines ``ASBIND20_USE_FMTLIB`` and links ``fmt::fmt``. |br|
+      See :doc:`../formatting` for details.
 
 Generating Documentation Locally
 --------------------------------
